@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS & 금융 인터뷰 단어 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mono: 'Inter', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --kr-sans: 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0; font-family:var(--kr-sans);}
+  #app{min-height:100vh; transition:background .4s ease, color .4s ease; padding:0 0 3rem;}
+
+  /* ---- color combinations: mode (dark/light) x tab (cs/fin) ---- */
+  #app.mode-dark.theme-cs{ --bg:#0B0E14; --card-bg:#10151D; --border:#1F2A37; --text:#E6EDF3; --text-dim:#8B98A5; --accent:#7EE787; --accent2:#58A6FF; --ok:#7EE787; --bad:#F85149; }
+  #app.mode-light.theme-cs{ --bg:#F2F4F7; --card-bg:#FFFFFF; --border:#D8DEE6; --text:#1B222B; --text-dim:#5C6773; --accent:#1E9450; --accent2:#2563EB; --ok:#1E9450; --bad:#D6455B; }
+  #app.mode-dark.theme-fin{ --bg:#15120D; --card-bg:#1E1912; --border:#39301F; --text:#EDE6D6; --text-dim:#B3A98D; --accent:#D9A64C; --accent2:#C1583B; --ok:#5FB37F; --bad:#C1583B; }
+  #app.mode-light.theme-fin{ --bg:#F3EEDF; --card-bg:#FFFCF3; --border:#D9CBAA; --text:#2B2318; --text-dim:#7A6F58; --accent:#1B3A5C; --accent2:#9A3324; --ok:#2F6F4F; --bad:#9A3324; }
+  #app.mode-dark.theme-company{ --bg:#0B0E1A; --card-bg:#12162A; --border:#232A45; --text:#EAF0FF; --text-dim:#93A0C2; --accent:#3D8BFF; --accent2:#7C5CFF; --ok:#4CD787; --bad:#FF5C5C; }
+  #app.mode-light.theme-company{ --bg:#F3F6FF; --card-bg:#FFFFFF; --border:#D7E1FA; --text:#0B1830; --text-dim:#5B6B8C; --accent:#0064FF; --accent2:#635BFF; --ok:#1E9450; --bad:#D6455B; }
+
+  #app{background:var(--bg); color:var(--text);}
+  .prompt::before{content:'$ '; color:var(--accent);}
+
+  .modetoggle{position:fixed; top:16px; right:16px; z-index:20; width:40px; height:40px; border-radius:50%; cursor:pointer; background:var(--card-bg); color:var(--accent); border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center;}
+  .modetoggle svg{width:18px; height:18px;}
+  .adminbtn{position:fixed; top:16px; right:64px; z-index:20; width:40px; height:40px; border-radius:50%; cursor:pointer; background:var(--card-bg); color:var(--text-dim); border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center; opacity:.55; transition:all .15s ease;}
+  .adminbtn svg{width:16px; height:16px;}
+  .adminbtn:hover{opacity:1;}
+  .adminbtn.active{opacity:1; color:var(--accent); border-color:var(--accent);}
+  .modal-overlay{position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:1rem;}
+  .modal-box{background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:22px; width:100%; max-width:340px; color:var(--text);}
+  .modal-box.wide{max-width:480px; max-height:80vh; display:flex; flex-direction:column;}
+  .modal-title{font-size:16px; font-weight:700; margin:0 0 12px;}
+  .modal-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+  .modal-top .modal-title{margin:0;}
+  .modal-close{cursor:pointer; font-size:20px; color:var(--text-dim); line-height:1;}
+  .modal-input{width:100%; padding:10px 12px; border-radius:8px; font-size:14px; outline:none; background:var(--bg); border:1px solid var(--border); color:var(--text); margin-bottom:10px; font-family:inherit;}
+  .modal-note{font-size:11.5px; color:var(--text-dim); margin:0 0 14px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px;}
+  #changelog-list{overflow-y:auto; flex:1;}
+  .changelog-item{padding:12px 0; border-top:1px solid var(--border);}
+  .changelog-item:first-child{border-top:none; padding-top:0;}
+  .changelog-ver{font-size:13px; font-weight:700; color:var(--accent); margin-bottom:6px;}
+  .changelog-item ul{margin:0; padding-left:18px; font-size:13px; line-height:1.7; color:var(--text);}
+
+  .wrap{max-width:920px; margin:0 auto; padding:2rem 1.25rem 0;}
+  .tabbar{display:flex; gap:8px; margin-bottom:1.25rem;}
+  .tabbtn{flex:1; padding:12px 8px; font-size:13.5px; font-weight:600; cursor:pointer; border:1px solid transparent; border-radius:8px 8px 0 0; background:transparent; transition:all .2s ease; text-align:center;}
+  .tabbtn.active{background:var(--card-bg); color:var(--accent); border-color:var(--border);}
+  .tabbtn:not(.active){color:var(--text-dim);}
+  .headline{font-size:22px; font-weight:700; margin:0 0 4px;}
+  .subtitle{font-size:13px; margin:0 0 1.25rem; color:var(--text-dim);}
+
+  .searchrow{display:flex; align-items:center; gap:8px; margin-bottom:.75rem;}
+  .searchbtn{flex-shrink:0; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; background:var(--card-bg); border:1px solid var(--border); color:var(--text-dim); transition:all .15s ease;}
+  .searchbtn svg{width:17px; height:17px;}
+  .searchbtn:hover, .searchbtn.active{color:var(--accent); border-color:var(--accent);}
+  .searchbox{display:none; flex:1; padding:10px 14px; border-radius:8px; font-size:14px; outline:none; background:var(--card-bg); border:1px solid var(--border); color:var(--text); font-family:inherit;}
+  .searchbox.open{display:block;}
+  .chipswrap{display:none; margin-bottom:.75rem;}
+  .chipswrap.open{display:block;}
+  .chipswrap .controls-row{margin-bottom:0;}
+  .companybtn{display:inline-block; padding:8px 16px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; border:1px dashed var(--border); background:transparent; color:var(--text-dim); margin-bottom:1.25rem; transition:all .15s ease;}
+  .companybtn:hover{border-color:var(--accent); color:var(--accent);}
+  .companybtn.active{background:var(--accent); color:var(--bg); border:1px solid var(--accent);}
+  .diffchip.diff-쉬움{color:var(--ok);}
+  .diffchip.diff-보통{color:var(--accent2);}
+  .diffchip.diff-어려움{color:var(--bad);}
+  .diffchip.active.diff-쉬움{background:var(--ok); color:var(--bg); border-color:var(--ok);}
+  .diffchip.active.diff-보통{background:var(--accent2); color:var(--bg); border-color:var(--accent2);}
+  .diffchip.active.diff-어려움{background:var(--bad); color:var(--bg); border-color:var(--bad);}
+  .diffbadge{font-size:10.5px; padding:2px 7px; border-radius:8px; font-weight:700;}
+  .diffbadge.diffpick{cursor:pointer; border:1px dashed currentColor;}
+  .diffbadge.diffpick:hover{opacity:.8;}
+  .navrow{display:flex; align-items:center; gap:10px;}
+  .navrow .flipcard{flex:1; min-width:0;}
+  .navarrow{flex-shrink:0; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; background:var(--card-bg); border:1px solid var(--border); color:var(--text-dim); font-size:20px; user-select:none; transition:all .15s ease;}
+  .navarrow:hover{color:var(--accent); border-color:var(--accent);}
+  .navarrow.disabled{opacity:.3; pointer-events:none; cursor:default;}
+  .ratedtag{font-size:10.5px; padding:2px 7px; border-radius:8px; font-weight:700;}
+  .ratedtag.rated-know{background:rgba(76,215,135,.15); color:var(--ok);}
+  .ratedtag.rated-unknown{background:rgba(255,92,92,.15); color:var(--bad);}
+  .diffbadge.diff-쉬움{background:rgba(76,215,135,.15); color:var(--ok);}
+  .diffbadge.diff-보통{background:rgba(124,92,255,.15); color:var(--accent2);}
+  .diffbadge.diff-어려움{background:rgba(255,92,92,.15); color:var(--bad);}
+  .controls-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:.75rem;}
+  .chip{padding:6px 12px; border-radius:20px; font-size:12.5px; cursor:pointer; white-space:nowrap; transition:all .15s ease; user-select:none; background:var(--card-bg); color:var(--text-dim); border:1px solid var(--border);}
+  .chip.active{background:var(--bg); color:var(--accent); border-color:var(--accent);}
+  .best{font-size:12px; margin-left:auto; opacity:.75;}
+  .managetoggle{font-size:12px; cursor:pointer; text-decoration:underline; opacity:.85; color:var(--text-dim);}
+
+  .progress-row{display:flex; align-items:center; gap:10px; margin:1rem 0; font-size:12.5px;}
+  .progress-track{flex:1; height:6px; border-radius:3px; overflow:hidden; background:var(--border);}
+  .progress-fill{height:100%; transition:width .35s ease; background:var(--accent);}
+
+  .qtop{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .qno{font-size:13px; color:var(--accent);}
+  .qtag{font-size:11px; padding:2px 8px; border-radius:10px; background:var(--bg); color:var(--accent); border:1px solid var(--border);}
+  .term-en{font-size:13px; color:var(--accent2); font-style:italic;}
+
+  .flipcard{perspective:1200px; cursor:pointer;}
+  .flipcard-inner{position:relative; width:100%; min-height:230px; transition:transform .55s cubic-bezier(.2,.8,.2,1); transform-style:preserve-3d;}
+  .flipcard.flipped .flipcard-inner{transform:rotateY(180deg);}
+  .flipface{position:absolute; inset:0; backface-visibility:hidden; border-radius:8px; padding:22px; display:flex; flex-direction:column; justify-content:center; background:var(--card-bg); border:1px solid var(--border); border-left:3px solid var(--accent); overflow-y:auto;}
+  .flipface.back{transform:rotateY(180deg); justify-content:flex-start;}
+  .frontterm{font-size:24px; font-weight:700; margin:8px 0 4px;}
+  .fronthint{font-size:12px; margin-top:18px; opacity:.65; color:var(--text-dim);}
+  .backdef{font-size:14.5px; line-height:1.7; margin:6px 0 0;}
+  .source{font-size:12px; padding-top:10px; margin-top:10px; font-style:italic; line-height:1.5; color:var(--text-dim); border-top:1px dashed var(--border);}
+  .detailtoggle{display:inline-block; margin-top:10px; padding:5px 12px; border-radius:20px; font-size:11.5px; font-weight:600; cursor:pointer; background:var(--bg); color:var(--accent); border:1px solid var(--border);}
+  .detailbox{font-size:13px; line-height:1.65; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); color:var(--text);}
+
+  .oxrow{display:flex; gap:12px;}
+  .oxbtn{flex:1; padding:16px; border-radius:8px; font-size:16px; font-weight:700; cursor:pointer; text-align:center; transition:all .15s ease; background:var(--card-bg); border:1px solid var(--border); color:var(--text);}
+  .oxbtn:hover{opacity:.85;}
+  .knowbtn{border-color:var(--ok); color:var(--ok);}
+  .unknownbtn{border-color:var(--bad); color:var(--bad);}
+
+  .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
+  .btn-primary{background:var(--accent); color:var(--bg); border:1px solid var(--accent); border-radius:8px; padding:9px 18px; font-size:13.5px; font-weight:600; cursor:pointer;}
+  .btn-ghost{background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:8px; padding:9px 18px; font-size:13.5px; font-weight:600; cursor:pointer;}
+
+  .resultcard{padding:24px; text-align:center; border-radius:10px; background:var(--card-bg); border:1px solid var(--border);}
+  .scorebig{font-size:40px; font-weight:700; margin:6px 0; color:var(--accent);}
+  .scoresub{font-size:13px; opacity:.75; margin-bottom:6px;}
+  .wronglist{list-style:none; margin:1.25rem 0 0; padding:0; text-align:left;}
+  .wronglist li{padding:12px 2px; font-size:13px; line-height:1.6; border-top:1px solid var(--border);}
+  .wronglist .wt{font-weight:700; margin-bottom:4px;}
+
+  .addpanel{padding:16px 18px; border-radius:8px; margin:8px 0 4px; animation:fadein .25s ease; background:var(--card-bg); border:1px solid var(--border);}
+  .field{margin-bottom:10px; display:flex; flex-direction:column; gap:4px;}
+  .field label{font-size:11.5px; color:var(--text-dim);}
+  .field input, .field textarea, .field select{padding:8px 10px; border-radius:6px; font-size:13.5px; outline:none; width:100%; font-family:inherit; background:var(--bg); border:1px solid var(--border); color:var(--text);}
+  .field textarea{resize:vertical; min-height:60px;}
+  .addpanel-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:6px;}
+  .managelist{list-style:none; padding:0; margin:10px 0 0;}
+  .managelist li{display:flex; justify-content:space-between; align-items:center; padding:8px 2px; font-size:12.5px; gap:8px; border-top:1px dashed var(--border);}
+  .del-btn{padding:3px 9px; border-radius:6px; font-size:11.5px; cursor:pointer; background:transparent; white-space:nowrap; color:var(--bad); border:1px solid var(--border);}
+
+  @keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  .empty{padding:2rem; text-align:center; font-size:13px; opacity:.6;}
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);}
+</style>
+</head>
+<body>
+<div id="app">
+  <h2 class="sr-only">CS 및 금융 인터뷰 준비용 단어 카드. 다크 모드와 라이트 모드를 전환할 수 있고, 탭으로 분야를 고르고, 카테고리를 선택해 카드 앞면의 용어를 보고 클릭해 뒷면의 정의를 확인한 뒤 스스로 기억 여부를 채점합니다.</h2>
+  <div class="modetoggle" id="modetoggle"></div>
+  <div class="adminbtn" id="adminbtn" title="관리자">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  </div>
+  <div class="modal-overlay" id="loginmodal" style="display:none;">
+    <div class="modal-box">
+      <p class="modal-title">관리자 로그인</p>
+      <input type="password" id="admin-pw" class="modal-input" placeholder="비밀번호">
+      <p class="modal-note">주의: 정적 사이트용 간단한 잠금장치예요. 완전한 보안은 아니에요.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="admin-cancel">취소</button>
+        <button class="btn-primary" id="admin-submit">로그인</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="changelogmodal" style="display:none;">
+    <div class="modal-box wide">
+      <div class="modal-top">
+        <p class="modal-title">업데이트 노트</p>
+        <span class="modal-close" id="changelog-close">×</span>
+      </div>
+      <div id="changelog-list"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="admin-logout">관리자 로그아웃</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="tabbar" id="tabbar"></div>
+    <div id="companytab"></div>
+    <div id="head"></div>
+    <div class="searchrow">
+      <span class="searchbtn" id="searchbtn" aria-label="단어 검색" title="단어 검색">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <span class="searchbtn" id="categorybtn" aria-label="카테고리 선택" title="카테고리 선택">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      </span>
+      <input type="text" id="searchbox" class="searchbox" placeholder="저장된 단어 검색 (띄어쓰기 상관없이 찾아져요)">
+    </div>
+    <div class="controls-row" id="companysubchips"></div>
+    <div class="chipswrap" id="catchipswrap"><div class="controls-row" id="catchips"></div></div>
+    <div class="controls-row" id="diffchips"></div>
+    <div id="addword"></div>
+    <div class="progress-row" id="progressrow" style="display:none;">
+      <span id="progress-label"></span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div id="quizarea"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "cs": {
+    "label": "CS",
+    "heading": "CS 단어카드",
+    "subtitle": "카드를 클릭해 정의를 확인하고 스스로 기억 여부를 채점하세요",
+    "categories": [
+      "전체",
+      "자료구조/알고리즘",
+      "운영체제",
+      "네트워크",
+      "데이터베이스",
+      "시스템 설계",
+      "소프트웨어 공학",
+      "JVM/언어",
+      "동시성/멀티스레딩",
+      "보안",
+      "분산 시스템",
+      "백엔드 심화"
+    ],
+    "terms": [
+      {
+        "id": "cs-bigo",
+        "term": "Big-O 표기법",
+        "en": "Big-O Notation",
+        "cat": "자료구조/알고리즘",
+        "def": "입력 크기가 커질 때 알고리즘의 실행 시간이나 공간 사용량이 어떻게 증가하는지를 점근적으로 나타내는 표기법. 최악의 경우 성능을 기준으로 알고리즘 효율성을 비교하는 데 쓰인다.",
+        "src": "Cormen et al., 《Introduction to Algorithms》, Ch.3",
+        "detail": "대표적으로 O(1) 상수, O(log n) 로그, O(n) 선형, O(n log n) 선형로그, O(n²) 이차 순으로 증가 속도가 빨라지며, 같은 문제라도 사용하는 자료구조나 알고리즘에 따라 Big-O가 달라진다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs-hash",
+        "term": "해시 테이블",
+        "en": "Hash Table",
+        "cat": "자료구조/알고리즘",
+        "def": "키를 해시 함수로 변환한 값을 인덱스로 사용해 데이터를 저장·검색하는 자료구조. 평균 O(1)의 성능을 제공하지만 해시 충돌 처리 방식에 따라 성능이 달라진다.",
+        "src": "Cormen et al., 《Introduction to Algorithms》, Ch.11",
+        "detail": "해시 충돌은 서로 다른 키가 같은 인덱스로 매핑될 때 발생하며, 체이닝은 같은 인덱스에 연결 리스트로 여러 값을 저장하고 오픈 어드레싱은 비어 있는 다른 슬롯을 찾아 저장하는 방식이다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs-dp",
+        "term": "동적 프로그래밍",
+        "en": "Dynamic Programming",
+        "cat": "자료구조/알고리즘",
+        "def": "문제를 겹치는 하위 문제로 나누고, 한 번 계산한 결과를 저장(메모이제이션)해 재사용함으로써 중복 계산을 줄이는 알고리즘 설계 기법.",
+        "src": "Cormen et al., 《Introduction to Algorithms》, Ch.14",
+        "detail": "메모이제이션(하향식, 재귀 + 캐싱)과 타뷸레이션(상향식, 반복문으로 작은 문제부터 채우기) 두 가지 구현 방식이 있으며, 대표 예시로 피보나치 수열이나 배낭 문제(knapsack problem)가 있다.",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs-bst",
+        "term": "이진 탐색 트리",
+        "en": "Binary Search Tree",
+        "cat": "자료구조/알고리즘",
+        "def": "왼쪽 서브트리에는 작은 값, 오른쪽 서브트리에는 큰 값이 위치하는 트리 구조. 평균 O(log n) 탐색 성능을 갖지만 균형이 깨지면 최악의 경우 O(n)까지 저하된다.",
+        "src": "Cormen et al., 《Introduction to Algorithms》, Ch.12-13",
+        "detail": "삽입·삭제가 반복되며 트리가 한쪽으로 치우치면 성능이 저하되는데, 이를 방지하기 위해 회전(rotation) 연산으로 균형을 맞추는 AVL 트리나 레드-블랙 트리를 실무에서 자주 사용한다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs-proc",
+        "term": "프로세스와 스레드",
+        "en": "Process vs Thread",
+        "cat": "운영체제",
+        "def": "프로세스는 독립된 메모리 공간을 할당받아 실행되는 프로그램 인스턴스이고, 스레드는 하나의 프로세스 내에서 메모리를 공유하며 실행되는 작업 단위다.",
+        "src": "Silberschatz et al., 《Operating System Concepts》, Ch.3-4",
+        "detail": "멀티프로세스는 메모리를 공유하지 않아 안정적이지만 통신 비용(IPC)이 크고, 멀티스레드는 메모리를 공유해 통신은 빠르지만 하나의 스레드 오류가 전체 프로세스에 영향을 줄 수 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-deadlock",
+        "term": "데드락",
+        "en": "Deadlock",
+        "cat": "운영체제",
+        "def": "둘 이상의 프로세스가 서로 상대가 점유한 자원의 해제를 무한정 기다리며 진행이 멈추는 상태.",
+        "src": "Silberschatz et al., 《Operating System Concepts》, Ch.8",
+        "detail": "예방(필요 조건 중 하나를 제거), 회피(자원 할당 전 안전 여부를 판단하는 은행원 알고리즘 등), 검출 후 회복(주기적으로 데드락을 탐지해 프로세스를 종료) 등의 방식으로 대응한다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs-vm",
+        "term": "가상 메모리",
+        "en": "Virtual Memory",
+        "cat": "운영체제",
+        "def": "물리 메모리보다 큰 주소 공간을 프로세스에 제공하기 위해 디스크 일부를 메모리처럼 사용하는 기법.",
+        "src": "Silberschatz et al., 《Operating System Concepts》, Ch.9",
+        "detail": "실제 메모리에 없는 페이지에 접근하면 페이지 폴트(page fault)가 발생해 디스크에서 해당 페이지를 불러오며, 이 과정이 과도하게 반복되면 스래싱(thrashing)으로 성능이 급격히 저하된다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs-ctx",
+        "term": "컨텍스트 스위칭",
+        "en": "Context Switching",
+        "cat": "운영체제",
+        "def": "CPU가 하나의 프로세스에서 다른 프로세스로 전환할 때 이전 실행 상태를 저장하고 새 상태를 복원하는 과정.",
+        "src": "Silberschatz et al., 《Operating System Concepts》, Ch.4",
+        "detail": "전환이 일어날 때마다 CPU 캐시가 비워지고 레지스터를 저장·복원해야 하므로, 너무 잦은 컨텍스트 스위칭은 실제 작업보다 전환 오버헤드에 CPU 시간을 더 쓰게 만들 수 있다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs-tcp",
+        "term": "TCP 3-way 핸드셰이크",
+        "en": "TCP 3-way Handshake",
+        "cat": "네트워크",
+        "def": "TCP 연결 수립을 위해 클라이언트와 서버가 SYN → SYN-ACK → ACK 세 단계 메시지를 주고받는 과정.",
+        "src": "IETF RFC 793",
+        "detail": "SYN(Synchronize)은 연결을 시작하겠다는 신호이자 초기 시퀀스 번호를 알리는 세그먼트이고, ACK(Acknowledgment)는 상대방이 보낸 세그먼트를 잘 받았다는 확인 응답이다. SYN-ACK 단계는 서버가 클라이언트의 SYN에 대해 자신의 SYN과 ACK를 동시에 실어 보내는 단계다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-https",
+        "term": "HTTP와 HTTPS",
+        "en": "HTTP vs HTTPS",
+        "cat": "네트워크",
+        "def": "HTTP는 클라이언트-서버 간 데이터를 주고받는 애플리케이션 계층 프로토콜이며, HTTPS는 TLS/SSL로 통신 내용을 암호화한 버전이다.",
+        "src": "MDN Web Docs, \"An overview of HTTP\"",
+        "detail": "TLS(Transport Layer Security)는 SSL(Secure Sockets Layer)의 후속 표준으로, 인증서를 통한 서버 신원 확인과 키 교환을 거친 뒤 이후 통신 내용을 대칭키로 암호화한다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-dns",
+        "term": "DNS",
+        "en": "Domain Name System",
+        "cat": "네트워크",
+        "def": "사람이 읽기 쉬운 도메인 이름을 컴퓨터가 통신에 사용하는 IP 주소로 변환해주는 분산 계층형 이름 해석 시스템.",
+        "src": "IETF RFC 1034 / 1035",
+        "detail": "조회 순서는 보통 로컬 캐시 → 리졸버(ISP 등) → 루트 네임서버 → TLD 네임서버 → 권한 있는(authoritative) 네임서버 순으로 이어지며, 마지막에 해당 도메인의 실제 IP 주소를 돌려받는다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-lb",
+        "term": "로드 밸런싱",
+        "en": "Load Balancing",
+        "cat": "네트워크",
+        "def": "여러 서버에 트래픽을 분산시켜 특정 서버에 부하가 집중되지 않도록 하고 가용성과 응답 속도를 높이는 기법.",
+        "src": "Kurose & Ross, 《Computer Networking》",
+        "detail": "라운드 로빈은 요청을 순서대로 균등 분배하고, 최소 연결 방식은 현재 처리 중인 연결이 가장 적은 서버로 보내며, 서버 상태를 주기적으로 확인하는 헬스체크와 함께 쓰는 것이 일반적이다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-norm",
+        "term": "정규화",
+        "en": "Database Normalization",
+        "cat": "데이터베이스",
+        "def": "데이터 중복을 최소화하고 삽입·수정·삭제 이상현상을 방지하기 위해 테이블을 여러 개로 분해하는 설계 기법.",
+        "src": "Silberschatz et al., 《Database System Concepts》, Ch.7",
+        "detail": "1NF는 각 컬럼이 원자값만 가지도록, 2NF는 부분 함수 종속을 제거하도록, 3NF는 이행 함수 종속을 제거하도록 분해하는 단계이며, 정규화가 지나치면 조인이 많아져 조회 성능이 떨어질 수 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-idx",
+        "term": "인덱스",
+        "en": "Database Index",
+        "cat": "데이터베이스",
+        "def": "특정 컬럼의 검색 속도를 높이기 위해 만드는 별도 자료구조(주로 B-Tree)로, 조회 성능은 향상되지만 유지 비용이 추가된다.",
+        "src": "Silberschatz et al., 《Database System Concepts》, Ch.14",
+        "detail": "인덱스는 B-Tree 구조로 정렬된 상태를 유지하기 때문에 조회는 빨라지지만, 데이터를 추가·수정·삭제할 때마다 인덱스도 함께 갱신해야 해서 쓰기 성능은 오히려 느려질 수 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-acid",
+        "term": "ACID",
+        "en": "Transaction Properties",
+        "cat": "데이터베이스",
+        "def": "데이터베이스 트랜잭션이 안전하게 처리되기 위한 네 가지 성질, 원자성·일관성·고립성·지속성의 약자.",
+        "src": "Silberschatz et al., 《Database System Concepts》, Ch.17",
+        "detail": "원자성(Atomicity)은 트랜잭션이 전부 반영되거나 전혀 반영되지 않아야 함을, 일관성(Consistency)은 트랜잭션 전후로 데이터가 정의된 규칙을 항상 만족해야 함을, 고립성(Isolation)은 동시에 실행되는 트랜잭션들이 서로 영향을 주지 않아야 함을, 지속성(Durability)은 커밋된 결과가 시스템 장애 후에도 유지되어야 함을 의미한다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-nosql",
+        "term": "NoSQL",
+        "en": "NoSQL",
+        "cat": "데이터베이스",
+        "def": "고정된 스키마와 관계형 테이블 구조를 따르지 않는 데이터베이스의 총칭으로 문서형, 키-값형, 컬럼형, 그래프형 등이 있다.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.2",
+        "detail": "문서형(예: MongoDB)은 JSON과 비슷한 문서 단위로 저장하고, 키-값형(예: Redis)은 단순한 키-값 쌍으로 빠르게 조회하며, 컬럼형(예: Cassandra)은 대용량 쓰기에, 그래프형(예: Neo4j)은 관계가 복잡한 데이터 탐색에 적합하다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-msa",
+        "term": "마이크로서비스 아키텍처",
+        "en": "Microservices Architecture",
+        "cat": "시스템 설계",
+        "alias": "MSA",
+        "def": "하나의 애플리케이션을 독립적으로 배포·확장 가능한 작은 서비스 단위로 나누는 아키텍처 스타일.",
+        "src": "Newman, 《Building Microservices》",
+        "detail": "모놀리식 아키텍처와 달리 서비스별로 독립 배포·확장이 가능하지만, 서비스 수가 늘어날수록 장애 지점 추적과 트랜잭션 일관성 관리가 더 복잡해진다는 트레이드오프가 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-cache",
+        "term": "캐싱과 CDN",
+        "en": "Caching / CDN",
+        "cat": "시스템 설계",
+        "def": "자주 조회되는 데이터를 더 빠르게 접근 가능한 저장소에 미리 저장해두는 기법. CDN은 지리적으로 분산된 서버에 콘텐츠를 캐싱한다.",
+        "src": "Kurose & Ross, 《Computer Networking》, Ch.2",
+        "detail": "캐시 적중(hit)은 원본까지 가지 않고 캐시에서 바로 응답하는 경우이고, 캐시 미스(miss)는 캐시에 없어 원본을 다시 조회해야 하는 경우다. 데이터가 바뀌었을 때 캐시를 언제 갱신할지 정하는 무효화(invalidation) 전략이 중요하다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-mq",
+        "term": "메시지 큐",
+        "en": "Message Queue",
+        "cat": "시스템 설계",
+        "def": "서비스 간 데이터를 비동기로 주고받기 위한 중간 계층으로, 생산자와 소비자를 분리해 결합도를 낮춘다.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.11",
+        "detail": "생산자가 메시지를 큐에 넣으면 소비자가 자신의 처리 속도에 맞춰 꺼내가기 때문에, 갑작스러운 트래픽 급증이 있어도 소비자 시스템이 한 번에 부담을 지지 않도록 완충 역할을 한다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-k8s",
+        "term": "컨테이너와 쿠버네티스",
+        "en": "Container / Kubernetes",
+        "cat": "시스템 설계",
+        "alias": "K8s",
+        "def": "컨테이너는 애플리케이션과 실행 환경을 하나로 묶는 경량 가상화 기술이며, 쿠버네티스는 다수의 컨테이너를 자동으로 관리하는 오케스트레이션 플랫폼이다.",
+        "src": "Kubernetes 공식 문서, \"Concepts\"",
+        "detail": "파드(Pod)는 쿠버네티스에서 배포되는 가장 작은 단위로 하나 이상의 컨테이너를 포함하며, 여러 노드(Node)에 파드를 자동으로 배치·재시작·확장해주는 것이 쿠버네티스의 핵심 역할이다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-rest",
+        "term": "RESTful API",
+        "en": "RESTful API",
+        "cat": "소프트웨어 공학",
+        "def": "HTTP 메서드와 URI로 자원을 표현·조작하는 아키텍처 스타일로, 무상태성 등의 제약 조건을 따른다.",
+        "src": "Fielding, UC Irvine 박사논문(2000), Ch.5",
+        "detail": "무상태성(stateless)은 서버가 클라이언트의 이전 요청 상태를 저장하지 않는다는 뜻이며, 관례적으로 GET은 조회, POST는 생성, PUT/PATCH는 수정, DELETE는 삭제에 대응시킨다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-cicd",
+        "term": "CI/CD",
+        "en": "Continuous Integration/Delivery",
+        "cat": "소프트웨어 공학",
+        "def": "CI는 코드 변경사항을 자주 통합해 자동으로 빌드·테스트하는 관행이며, CD는 검증된 코드를 운영 환경까지 자동 배포하는 관행이다.",
+        "src": "Docker 공식 문서, \"What is CI/CD?\"",
+        "detail": "일반적인 파이프라인은 코드 커밋 → 자동 빌드 → 자동 테스트 → (CD의 경우) 스테이징 배포 → 승인 → 프로덕션 배포 순으로 진행되며, 각 단계가 실패하면 다음 단계로 넘어가지 않는다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-oop",
+        "term": "객체지향 프로그래밍 4대 원칙",
+        "en": "OOP Principles",
+        "cat": "소프트웨어 공학",
+        "def": "캡슐화, 상속, 다형성, 추상화 네 가지 원칙을 기반으로 데이터와 동작을 객체 단위로 묶어 설계하는 프로그래밍 패러다임.",
+        "src": "GoF, 《Design Patterns》, Ch.1",
+        "detail": "캡슐화는 내부 구현을 감추고 인터페이스만 노출하는 것, 상속은 상위 클래스의 속성·동작을 재사용하는 것, 다형성은 같은 인터페이스로 서로 다른 구현체를 다루는 것, 추상화는 불필요한 세부사항을 감추고 핵심 개념만 표현하는 것을 의미한다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-tdd",
+        "term": "TDD (테스트 주도 개발)",
+        "en": "Test-Driven Development",
+        "cat": "소프트웨어 공학",
+        "def": "실패하는 테스트를 먼저 작성하고, 이를 통과시키는 최소한의 코드를 작성한 뒤, 코드를 리팩터링하는 과정을 짧은 주기로 반복하는 개발 방법론.",
+        "src": "Kent Beck, 《Test-Driven Development: By Example》(Addison-Wesley, 2002)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-bdd",
+        "term": "BDD (행위 주도 개발)",
+        "en": "Behavior-Driven Development",
+        "cat": "소프트웨어 공학",
+        "def": "개발자와 비개발자가 함께 이해할 수 있는 자연어에 가까운 문장(Given-When-Then)으로 요구사항을 기술하고, 이를 그대로 테스트로 연결하는 개발 방법론.",
+        "src": "Dan North, \"Introducing BDD\" (dannorth.net, 2006)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-mvc",
+        "term": "MVC 패턴",
+        "en": "Model-View-Controller",
+        "cat": "소프트웨어 공학",
+        "def": "애플리케이션을 데이터와 비즈니스 로직을 담당하는 모델(Model), 화면 표시를 담당하는 뷰(View), 사용자 입력을 처리해 모델과 뷰를 연결하는 컨트롤러(Controller) 세 영역으로 나누는 아키텍처 패턴.",
+        "src": "Reenskaug, \"Models-Views-Controllers\" (Xerox PARC, 1979)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-mvvm",
+        "term": "MVVM 패턴",
+        "en": "Model-View-ViewModel",
+        "cat": "소프트웨어 공학",
+        "def": "뷰와 뷰모델 사이의 데이터 바인딩을 통해 뷰의 상태 변경이 자동으로 반영되도록 하는 패턴으로, WPF나 최신 프론트엔드 프레임워크에서 널리 쓰인다.",
+        "src": "Microsoft, \"The MVVM Pattern\" (learn.microsoft.com)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-ioc",
+        "term": "IoC (제어의 역전)",
+        "en": "Inversion of Control",
+        "cat": "소프트웨어 공학",
+        "def": "프로그램의 흐름 제어권을 개발자가 작성한 코드가 아니라 프레임워크가 가지도록 뒤집는 설계 원칙으로, 의존성 주입(DI)은 IoC를 구현하는 대표적인 방법 중 하나다.",
+        "src": "Fowler, martinfowler.com, \"Inversion of Control Containers and the Dependency Injection pattern\"",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-dry",
+        "term": "DRY 원칙",
+        "en": "Don't Repeat Yourself",
+        "cat": "소프트웨어 공학",
+        "def": "동일한 지식이나 로직이 시스템 내에 중복되지 않고 단 하나의 명확한 위치에만 존재해야 한다는 소프트웨어 개발 원칙.",
+        "src": "Hunt & Thomas, 《The Pragmatic Programmer》(Addison-Wesley, 1999)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-kiss",
+        "term": "KISS 원칙",
+        "en": "Keep It Simple, Stupid",
+        "cat": "소프트웨어 공학",
+        "def": "불필요하게 복잡한 설계보다 단순한 설계가 이해하기 쉽고 유지보수하기 좋다는 소프트웨어 설계 원칙.",
+        "src": "Martin, 《Clean Code》(Prentice Hall, 2008) 관련 논의",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-yagni",
+        "term": "YAGNI 원칙",
+        "en": "You Aren't Gonna Need It",
+        "cat": "소프트웨어 공학",
+        "def": "당장 필요하지 않은 기능은 미리 만들어두지 말고, 실제로 필요해졌을 때 구현하라는 익스트림 프로그래밍(XP)의 원칙.",
+        "src": "Fowler, martinfowler.com, \"Yagni\"",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-orm",
+        "term": "ORM (객체-관계 매핑)",
+        "en": "Object-Relational Mapping",
+        "cat": "소프트웨어 공학",
+        "def": "객체지향 프로그래밍의 객체와 관계형 데이터베이스의 테이블을 자동으로 매핑해, SQL을 직접 작성하지 않고도 객체를 다루듯 데이터베이스를 조작할 수 있게 해주는 기술.",
+        "src": "Fowler, 《Patterns of Enterprise Application Architecture》(Addison-Wesley, 2002)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-pojo",
+        "term": "POJO",
+        "en": "Plain Old Java Object",
+        "cat": "소프트웨어 공학",
+        "def": "특정 프레임워크의 인터페이스를 상속하거나 특별한 제약을 따르지 않는, 순수하게 필드와 메서드만으로 이루어진 단순한 자바 객체.",
+        "src": "Fowler, Beck, Johnson, \"POJO\" (martinfowler.com, 2000)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs4-soc",
+        "term": "SoC (관심사의 분리)",
+        "en": "Separation of Concerns",
+        "cat": "소프트웨어 공학",
+        "def": "하나의 프로그램을 서로 다른 관심사(책임) 단위로 나누어, 각 부분이 독립적으로 이해되고 수정될 수 있도록 하는 설계 원칙.",
+        "src": "Dijkstra, \"On the role of scientific thought\" (1974)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs-git",
+        "term": "Git 버전 관리",
+        "en": "Git",
+        "cat": "소프트웨어 공학",
+        "def": "파일 변경 이력을 분산 저장소에 기록해 여러 개발자가 협업하고, 브랜치를 통해 기능을 독립적으로 개발한 뒤 병합할 수 있게 하는 분산 버전 관리 시스템.",
+        "src": "Git 공식 문서, \"Git Basics\"",
+        "detail": "브랜치는 메인 코드에 영향을 주지 않고 독립적으로 작업할 수 있는 작업 라인이며, 병합(merge) 시 같은 부분이 동시에 수정되면 충돌(conflict)이 발생해 개발자가 직접 어느 쪽 코드를 남길지 정해야 한다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-jvm-mem",
+        "term": "JVM 메모리 구조",
+        "en": "JVM Memory Structure",
+        "cat": "JVM/언어",
+        "def": "JVM 메모리는 모든 스레드가 공유하는 힙(Heap)과 메서드 영역, 그리고 스레드마다 독립적으로 가지는 스택(Stack)과 PC 레지스터로 구성된다. 객체는 힙에, 지역변수와 호출 정보는 스택에 저장된다.",
+        "src": "Oracle, \"The Java Virtual Machine Specification\", Ch.2",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-gc",
+        "term": "가비지 컬렉션",
+        "en": "Garbage Collection",
+        "cat": "JVM/언어",
+        "def": "더 이상 참조되지 않는 객체를 자동으로 탐지해 힙 메모리에서 회수하는 과정으로, 객체의 생존 기간에 따라 영역을 나눠 관리하는 세대별 수집(Generational GC) 방식이 널리 쓰인다.",
+        "src": "Oracle, \"Java Garbage Collection Basics\" (docs.oracle.com)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-classloader",
+        "term": "클래스 로더",
+        "en": "Class Loader",
+        "cat": "JVM/언어",
+        "def": ".class 파일을 읽어 JVM 메모리에 적재하는 역할을 하며, 부트스트랩 → 확장 → 애플리케이션 클래스 로더 순으로 상위 로더에게 먼저 위임하는 위임 모델(Delegation Model)을 따른다.",
+        "src": "Oracle, \"The Java Virtual Machine Specification\", Ch.5",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-jit",
+        "term": "JIT 컴파일러",
+        "en": "Just-In-Time Compiler",
+        "cat": "JVM/언어",
+        "def": "인터프리터처럼 바이트코드를 한 줄씩 해석하는 대신, 자주 실행되는 코드(핫스팟)를 실행 중에 네이티브 기계어로 컴파일해 이후 실행 속도를 높이는 컴파일러.",
+        "src": "Oracle, \"HotSpot Virtual Machine\" 문서 (docs.oracle.com)",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-autobox",
+        "term": "오토박싱과 언박싱",
+        "en": "Autoboxing / Unboxing",
+        "cat": "JVM/언어",
+        "def": "기본형(int 등)과 래퍼 클래스(Integer 등) 사이를 컴파일러가 자동으로 변환해주는 기능으로, 반복문 등에서 남용하면 불필요한 객체 생성으로 성능이 저하될 수 있다.",
+        "src": "Oracle, \"The Java Tutorials: Autoboxing and Unboxing\"",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-generics",
+        "term": "제네릭",
+        "en": "Generics",
+        "cat": "JVM/언어",
+        "def": "클래스나 메서드에서 사용할 데이터 타입을 인스턴스 생성 시점에 지정할 수 있게 해, 컴파일 시점에 타입 안정성을 보장하고 불필요한 형변환을 줄여주는 기능.",
+        "src": "Oracle, \"The Java Tutorials: Generics\"",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-exception",
+        "term": "체크 예외와 언체크 예외",
+        "en": "Checked vs Unchecked Exception",
+        "cat": "JVM/언어",
+        "def": "체크 예외는 컴파일러가 명시적인 처리(try-catch 또는 throws)를 강제하는 예외이고, 언체크 예외(RuntimeException 계열)는 컴파일러가 처리를 강제하지 않는 예외다.",
+        "src": "Bloch, 《Effective Java》(3rd ed.), Item 71",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-hashcode",
+        "term": "equals와 hashCode",
+        "en": "equals() and hashCode()",
+        "cat": "JVM/언어",
+        "def": "두 객체가 논리적으로 같은지 비교하는 equals()를 재정의할 때는 hashCode()도 함께 재정의해야, 해시 기반 컬렉션(HashMap 등)에서 일관된 동작을 보장할 수 있다.",
+        "src": "Bloch, 《Effective Java》(3rd ed.), Item 11",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-reflection",
+        "term": "리플렉션",
+        "en": "Reflection",
+        "cat": "JVM/언어",
+        "def": "실행 시점(런타임)에 클래스의 구조(필드, 메서드, 생성자 등)를 조회하거나 조작할 수 있게 해주는 기능으로, 프레임워크에서 널리 쓰이지만 성능 저하와 캡슐화 위반의 위험이 있다.",
+        "src": "Oracle, \"The Java Tutorials: Trail: The Reflection API\"",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-stringpool",
+        "term": "문자열 풀",
+        "en": "String Pool",
+        "cat": "JVM/언어",
+        "def": "문자열 리터럴을 힙의 별도 영역에 모아두고 동일한 값의 리터럴을 재사용하게 해 메모리를 절약하는 JVM의 최적화 기법으로, new String()으로 생성하면 이 풀을 거치지 않는다.",
+        "src": "Oracle, \"The Java Virtual Machine Specification\", Ch.5",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-mutex",
+        "term": "뮤텍스와 세마포어",
+        "en": "Mutex vs Semaphore",
+        "cat": "동시성/멀티스레딩",
+        "def": "뮤텍스는 하나의 스레드만 임계 구역에 진입할 수 있도록 잠그는 상호 배제 도구이고, 세마포어는 지정된 개수만큼의 스레드가 동시에 접근할 수 있도록 허용하는 카운터 기반 동기화 도구다.",
+        "src": "Silberschatz et al., 《Operating System Concepts》, Ch.6",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-race",
+        "term": "레이스 컨디션",
+        "en": "Race Condition",
+        "cat": "동시성/멀티스레딩",
+        "def": "둘 이상의 스레드가 동시에 공유 자원에 접근해 실행 순서에 따라 결과가 달라지는 상태로, 임계 구역을 락이나 동기화 기법으로 보호해 방지한다.",
+        "src": "Silberschatz et al., 《Operating System Concepts》, Ch.6",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-spinlock",
+        "term": "스핀락",
+        "en": "Spinlock",
+        "cat": "동시성/멀티스레딩",
+        "def": "락을 획득할 수 없을 때 스레드를 잠재우지 않고 반복문을 돌며 계속 확인하는 락으로, 대기 시간이 짧을 때는 컨텍스트 스위칭 비용을 아낄 수 있지만 오래 걸리면 CPU를 낭비한다.",
+        "src": "Silberschatz et al., 《Operating System Concepts》, Ch.6",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-cas",
+        "term": "컴페어 앤 스왑",
+        "en": "Compare-And-Swap (CAS)",
+        "cat": "동시성/멀티스레딩",
+        "def": "메모리의 현재 값이 예상한 값과 같을 때만 새 값으로 교체하는 원자적 연산으로, 락을 걸지 않고도 동시성 문제를 해결하는 락-프리(lock-free) 자료구조의 기반이 된다.",
+        "src": "Goetz et al., 《Java Concurrency in Practice》, Ch.15",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-threadpool",
+        "term": "스레드 풀",
+        "en": "Thread Pool",
+        "cat": "동시성/멀티스레딩",
+        "def": "스레드를 매번 새로 생성·소멸시키는 대신 미리 만들어둔 스레드 집합을 재사용해, 스레드 생성 비용을 줄이고 동시 실행 개수를 제어하는 기법.",
+        "src": "Goetz et al., 《Java Concurrency in Practice》, Ch.8",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-prodcons",
+        "term": "생산자-소비자 패턴",
+        "en": "Producer-Consumer Pattern",
+        "cat": "동시성/멀티스레딩",
+        "def": "생산자 스레드가 데이터를 큐에 넣고 소비자 스레드가 이를 꺼내 처리하는 패턴으로, 큐를 통해 생산 속도와 소비 속도가 달라도 서로 영향을 덜 받도록 완충한다.",
+        "src": "Goetz et al., 《Java Concurrency in Practice》, Ch.5",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-lockfree",
+        "term": "락-프리 자료구조",
+        "en": "Lock-free Data Structure",
+        "cat": "동시성/멀티스레딩",
+        "def": "뮤텍스 같은 락을 사용하지 않고 CAS 등의 원자적 연산만으로 여러 스레드의 동시 접근을 처리하는 자료구조로, 데드락 위험은 없지만 구현이 까다롭다.",
+        "src": "Goetz et al., 《Java Concurrency in Practice》, Ch.15",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-workstealing",
+        "term": "워크 스틸링",
+        "en": "Work Stealing",
+        "cat": "동시성/멀티스레딩",
+        "def": "각 스레드가 자신의 작업 큐를 처리하다가 큐가 비면 다른 스레드의 큐에서 작업을 가져와 처리하는 스케줄링 전략으로, 스레드 간 작업 부하를 자연스럽게 균등화한다.",
+        "src": "Goetz et al., 《Java Concurrency in Practice》, Ch.8",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-sqli",
+        "term": "SQL 인젝션",
+        "en": "SQL Injection",
+        "cat": "보안",
+        "def": "사용자 입력값을 제대로 검증·이스케이프하지 않고 SQL 쿼리에 그대로 포함시켜, 공격자가 원래 의도하지 않은 쿼리를 실행시키는 취약점.",
+        "src": "OWASP, \"SQL Injection\" (owasp.org)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-xss",
+        "term": "XSS (크로스 사이트 스크립팅)",
+        "en": "Cross-Site Scripting",
+        "cat": "보안",
+        "def": "공격자가 악성 스크립트를 웹페이지에 삽입해, 다른 사용자의 브라우저에서 해당 스크립트가 실행되도록 만드는 취약점으로 쿠키 탈취 등에 악용될 수 있다.",
+        "src": "OWASP, \"Cross Site Scripting (XSS)\" (owasp.org)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-csrf",
+        "term": "CSRF (사이트 간 요청 위조)",
+        "en": "Cross-Site Request Forgery",
+        "cat": "보안",
+        "def": "로그인된 사용자가 공격자가 만든 페이지를 열람할 때, 사용자의 인증 정보를 이용해 사용자 의도와 무관한 요청이 서버에 전송되도록 속이는 공격 기법.",
+        "src": "OWASP, \"Cross-Site Request Forgery (CSRF)\" (owasp.org)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-oauth",
+        "term": "OAuth 2.0",
+        "en": "OAuth 2.0",
+        "cat": "보안",
+        "def": "사용자가 비밀번호를 직접 넘기지 않고도 제3자 애플리케이션에 자신의 자원에 대한 제한된 접근 권한을 위임할 수 있게 해주는 인가(authorization) 표준 프로토콜.",
+        "src": "IETF RFC 6749, \"The OAuth 2.0 Authorization Framework\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-jwt",
+        "term": "JWT",
+        "en": "JSON Web Token",
+        "cat": "보안",
+        "def": "헤더·페이로드·서명 세 부분으로 구성된 토큰으로, 서버가 세션을 따로 저장하지 않고도 토큰 자체의 서명 검증만으로 사용자 인증 상태를 확인할 수 있게 해준다.",
+        "src": "IETF RFC 7519, \"JSON Web Token (JWT)\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-hashsalt",
+        "term": "해싱과 솔팅",
+        "en": "Hashing & Salting",
+        "cat": "보안",
+        "def": "비밀번호를 그대로 저장하지 않고 해시 함수로 변환해 저장하는 것이 해싱이며, 같은 비밀번호라도 서로 다른 해시값이 나오도록 사용자마다 임의의 문자열(salt)을 추가하는 것이 솔팅이다.",
+        "src": "OWASP, \"Password Storage Cheat Sheet\" (owasp.org)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-crypto",
+        "term": "대칭키와 비대칭키 암호화",
+        "en": "Symmetric vs Asymmetric Encryption",
+        "cat": "보안",
+        "def": "대칭키 암호화는 암호화와 복호화에 같은 키를 사용해 속도가 빠르고, 비대칭키 암호화는 공개키로 암호화하고 개인키로만 복호화할 수 있어 키 교환 없이도 안전하게 통신할 수 있다.",
+        "src": "MDN Web Docs, \"Public-key cryptography\" 관련 문서",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-cors",
+        "term": "CORS",
+        "en": "Cross-Origin Resource Sharing",
+        "cat": "보안",
+        "def": "브라우저의 동일 출처 정책(Same-Origin Policy)으로 차단되는 다른 출처(도메인·포트·프로토콜) 간 요청을, 서버가 특정 헤더로 명시적으로 허용해주는 메커니즘.",
+        "src": "MDN Web Docs, \"Cross-Origin Resource Sharing (CORS)\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-cap",
+        "term": "CAP 정리",
+        "en": "CAP Theorem",
+        "cat": "분산 시스템",
+        "def": "분산 시스템은 일관성(Consistency), 가용성(Availability), 분단 내성(Partition Tolerance) 세 가지를 동시에 모두 만족시킬 수 없고, 네트워크 분단이 발생하면 일관성과 가용성 중 하나를 선택해야 한다는 이론.",
+        "src": "Brewer, \"CAP Twelve Years Later\" (InfoQ, 2012); Kleppmann, 《Designing Data-Intensive Applications》, Ch.9",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-eventual",
+        "term": "최종적 일관성",
+        "en": "Eventual Consistency",
+        "cat": "분산 시스템",
+        "def": "데이터를 변경한 직후에는 노드마다 다른 값을 보일 수 있지만, 추가적인 업데이트가 없다면 시간이 지나 결국 모든 노드가 같은 값으로 수렴한다는 일관성 모델.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.5",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-sharding",
+        "term": "샤딩",
+        "en": "Sharding",
+        "cat": "분산 시스템",
+        "def": "하나의 큰 데이터셋을 여러 개의 물리적 데이터베이스(샤드)로 나누어 저장해, 단일 서버의 저장 용량과 처리량 한계를 넘어설 수 있게 하는 수평 분할 기법.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.6",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-replication",
+        "term": "레플리케이션",
+        "en": "Replication",
+        "cat": "분산 시스템",
+        "def": "같은 데이터를 여러 노드에 복제해두어 한 노드에 장애가 생겨도 다른 노드로 서비스를 계속하고, 읽기 요청을 분산시켜 처리량을 높이는 기법.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.5",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-consensus",
+        "term": "컨센서스 알고리즘 (Paxos/Raft)",
+        "en": "Consensus Algorithm",
+        "cat": "분산 시스템",
+        "def": "여러 노드로 구성된 분산 시스템에서 일부 노드에 장애가 생기더라도 전체 노드가 하나의 값에 대해 합의에 이르도록 하는 알고리즘으로, Raft는 이해하기 쉽게 설계된 대표적인 구현체다.",
+        "src": "Ongaro & Ousterhout, \"In Search of an Understandable Consensus Algorithm (Raft)\" (2014)",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-2pc",
+        "term": "분산 트랜잭션 (2PC/Saga)",
+        "en": "Distributed Transaction",
+        "cat": "분산 시스템",
+        "def": "2단계 커밋(2PC)은 코디네이터가 모든 참여자에게 준비 완료를 확인한 뒤 한꺼번에 커밋을 지시하는 방식이고, 사가(Saga) 패턴은 각 단계를 독립 트랜잭션으로 실행하고 실패 시 보상 트랜잭션으로 되돌리는 방식이다.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.9",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-leader",
+        "term": "리더 선출",
+        "en": "Leader Election",
+        "cat": "분산 시스템",
+        "def": "여러 노드 중 하나를 조율자(리더)로 뽑아 쓰기 요청을 처리하게 하고, 리더가 장애로 응답이 없으면 나머지 노드들이 새로운 리더를 다시 선출하는 메커니즘.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.8-9",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-idempo",
+        "term": "멱등성",
+        "en": "Idempotency",
+        "cat": "분산 시스템",
+        "def": "동일한 요청을 한 번 보내든 여러 번 반복해서 보내든 결과가 동일하게 유지되는 성질로, 네트워크 재시도가 흔한 분산 시스템에서 안전하게 요청을 재전송하기 위한 핵심 설계 원칙이다.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.8",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-bfsdfs",
+        "term": "BFS와 DFS",
+        "en": "BFS vs DFS",
+        "cat": "자료구조/알고리즘",
+        "def": "BFS(너비 우선 탐색)는 큐를 이용해 가까운 노드부터 탐색해 최단 경로를 보장하고, DFS(깊이 우선 탐색)는 스택(재귀)을 이용해 한쪽 경로를 끝까지 파고든 뒤 되돌아오는 탐색 방식이다.",
+        "src": "Cormen et al., 《Introduction to Algorithms》, Ch.22",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-dijkstra",
+        "term": "다익스트라 알고리즘",
+        "en": "Dijkstra Algorithm",
+        "cat": "자료구조/알고리즘",
+        "def": "음수 가중치가 없는 그래프에서 하나의 시작 노드로부터 모든 다른 노드까지의 최단 경로를 우선순위 큐를 이용해 구하는 최단 경로 알고리즘.",
+        "src": "Cormen et al., 《Introduction to Algorithms》, Ch.24",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs2-sortcompare",
+        "term": "퀵 정렬과 병합 정렬",
+        "en": "Quick Sort vs Merge Sort",
+        "cat": "자료구조/알고리즘",
+        "def": "퀵 정렬은 평균 O(n log n)이지만 피벗 선택에 따라 최악의 경우 O(n²)이 될 수 있는 제자리 정렬이고, 병합 정렬은 항상 O(n log n)을 보장하지만 추가 메모리가 필요한 안정 정렬이다.",
+        "src": "Cormen et al., 《Introduction to Algorithms》, Ch.2, 7",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-twopointer",
+        "term": "투 포인터와 슬라이딩 윈도우",
+        "en": "Two Pointer / Sliding Window",
+        "cat": "자료구조/알고리즘",
+        "def": "정렬된 배열이나 연속된 구간 문제에서 두 개의 포인터(또는 윈도우의 양 끝)를 이동시키며 전체를 다시 탐색하지 않고 O(n)에 가깝게 답을 구하는 기법.",
+        "src": "Cormen et al., 《Introduction to Algorithms》 응용 기법",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs2-http2",
+        "term": "HTTP/2와 HTTP/3",
+        "en": "HTTP/2 vs HTTP/3",
+        "cat": "네트워크",
+        "def": "HTTP/2는 하나의 TCP 연결에서 여러 요청을 동시에 처리하는 멀티플렉싱을 도입해 헤드 오브 라인 블로킹을 줄였고, HTTP/3는 TCP 대신 UDP 기반의 QUIC 프로토콜을 사용해 연결 설정 지연과 패킷 손실의 영향을 더 줄인다.",
+        "src": "IETF RFC 9113 (HTTP/2), RFC 9114 (HTTP/3)",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs2-websocket",
+        "term": "웹소켓",
+        "en": "WebSocket",
+        "cat": "네트워크",
+        "def": "한 번 연결을 수립하면 클라이언트와 서버가 양방향으로 실시간 메시지를 주고받을 수 있는 프로토콜로, 매 요청마다 새로 연결해야 하는 일반 HTTP 방식보다 채팅이나 실시간 알림에 적합하다.",
+        "src": "IETF RFC 6455, \"The WebSocket Protocol\"",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "cs3-apiver",
+        "term": "API 버전 관리",
+        "en": "API Versioning",
+        "cat": "백엔드 심화",
+        "def": "API 스펙이 바뀔 때 기존 클라이언트가 깨지지 않도록 URI 경로(/v1/, /v2/)나 헤더에 버전 정보를 포함시켜 여러 버전의 API를 동시에 유지하는 전략.",
+        "src": "Fowler, martinfowler.com, API Versioning 관련 아티클",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-ratelimit",
+        "term": "Rate Limiting (요청 제한)",
+        "en": "Rate Limiting",
+        "cat": "백엔드 심화",
+        "def": "특정 클라이언트나 IP가 일정 시간 동안 보낼 수 있는 요청 수를 제한해, 과도한 트래픽이나 악의적인 요청으로부터 서버를 보호하는 기법으로 토큰 버킷, 리키 버킷 알고리즘이 흔히 쓰인다.",
+        "src": "Cloudflare, \"What is Rate Limiting?\" (cloudflare.com)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-pagination",
+        "term": "페이지네이션",
+        "en": "Pagination",
+        "cat": "백엔드 심화",
+        "def": "오프셋 기반 페이지네이션은 몇 번째부터 몇 개를 가져올지 지정하는 방식으로 구현이 쉽지만 데이터가 바뀌면 중복·누락이 생길 수 있고, 커서 기반 페이지네이션은 마지막으로 조회한 항목을 기준점으로 다음 데이터를 가져와 이 문제를 줄인다.",
+        "src": "Slack API, \"Pagination\" 문서",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-graphql",
+        "term": "GraphQL과 REST",
+        "en": "GraphQL vs REST",
+        "cat": "백엔드 심화",
+        "def": "REST는 정해진 엔드포인트가 고정된 형태의 응답을 반환하는 반면, GraphQL은 클라이언트가 필요한 필드만 골라 하나의 쿼리로 요청할 수 있어 오버페칭·언더페칭 문제를 줄여준다.",
+        "src": "GraphQL 공식 문서, \"Introduction to GraphQL\" (graphql.org)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-grpc",
+        "term": "gRPC",
+        "en": "gRPC",
+        "cat": "백엔드 심화",
+        "def": "구글이 개발한 오픈소스 RPC 프레임워크로, HTTP/2와 프로토콜 버퍼(Protocol Buffers)를 이용해 REST/JSON보다 더 작고 빠른 통신을 지원하며 주로 내부 서비스 간 통신에 쓰인다.",
+        "src": "gRPC 공식 문서, \"Introduction to gRPC\" (grpc.io)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-webhook",
+        "term": "웹훅",
+        "en": "Webhook",
+        "cat": "백엔드 심화",
+        "def": "클라이언트가 서버에 반복적으로 상태를 물어보는 폴링 대신, 특정 이벤트가 발생했을 때 서버가 미리 등록된 URL로 알아서 데이터를 전송해주는 방식.",
+        "src": "Stripe 공식 문서, \"Webhooks\" (stripe.com/docs/webhooks)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-optlock",
+        "term": "낙관적 락과 비관적 락",
+        "en": "Optimistic vs Pessimistic Locking",
+        "cat": "백엔드 심화",
+        "def": "비관적 락은 데이터를 읽을 때부터 락을 걸어 다른 트랜잭션의 접근을 막고, 낙관적 락은 락을 걸지 않고 버전 번호 등을 비교해 수정 시점에 충돌 여부만 확인하는 방식이다.",
+        "src": "Silberschatz et al., 《Database System Concepts》, Ch.18",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-isolation",
+        "term": "트랜잭션 격리 수준",
+        "en": "Transaction Isolation Levels",
+        "cat": "백엔드 심화",
+        "def": "READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE 순으로 격리 수준이 높아지며, 격리 수준이 높을수록 동시성 이상 현상(더티 리드, 반복 불가능한 읽기 등)은 줄지만 성능은 떨어진다.",
+        "src": "Silberschatz et al., 《Database System Concepts》, Ch.18",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs3-cqrs",
+        "term": "CQRS 패턴",
+        "en": "Command Query Responsibility Segregation",
+        "cat": "백엔드 심화",
+        "def": "데이터를 변경하는 명령(Command)과 데이터를 조회하는 질의(Query)의 모델을 분리해, 읽기와 쓰기를 각각 최적화된 방식으로 독립적으로 확장할 수 있게 하는 아키텍처 패턴.",
+        "src": "Fowler, martinfowler.com, \"CQRS\"",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs3-eventsourcing",
+        "term": "이벤트 소싱",
+        "en": "Event Sourcing",
+        "cat": "백엔드 심화",
+        "def": "현재 상태만 저장하는 대신 상태를 변화시킨 모든 이벤트를 순서대로 저장하고, 필요할 때 이벤트를 처음부터 재생(replay)해 현재 상태를 재구성하는 데이터 저장 방식.",
+        "src": "Fowler, martinfowler.com, \"Event Sourcing\"",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs3-readreplica",
+        "term": "읽기 전용 복제본",
+        "en": "Read Replica",
+        "cat": "백엔드 심화",
+        "def": "쓰기는 주(primary) 데이터베이스에서만 처리하고, 읽기 요청은 복제된 읽기 전용 데이터베이스로 분산시켜 전체 시스템의 읽기 처리량을 늘리는 구성.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.5",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-connpool",
+        "term": "커넥션 풀",
+        "en": "Connection Pool",
+        "cat": "백엔드 심화",
+        "def": "데이터베이스 연결을 매 요청마다 새로 맺고 끊는 대신 미리 여러 개의 연결을 만들어두고 재사용해, 연결 생성 비용을 줄이고 동시 연결 수를 제어하는 기법.",
+        "src": "HikariCP 등 커넥션 풀 라이브러리 공식 문서",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-nplus1",
+        "term": "N+1 문제",
+        "en": "N+1 Query Problem",
+        "cat": "백엔드 심화",
+        "def": "목록 1개를 조회하는 쿼리 1번에 더해, 그 안의 연관된 데이터를 각 항목마다 별도로 N번 조회하게 되어 총 N+1번의 쿼리가 발생하는 성능 문제로, 조인이나 배치 조회로 해결한다.",
+        "src": "Hibernate 공식 문서, \"N+1 select problem\" 관련 문서",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-circuitbreaker",
+        "term": "서킷 브레이커 패턴",
+        "en": "Circuit Breaker Pattern",
+        "cat": "백엔드 심화",
+        "def": "특정 서비스 호출이 반복적으로 실패하면 일정 시간 동안 해당 서비스로의 요청을 즉시 차단해, 장애가 연쇄적으로 전파되는 것을 막는 장애 격리 패턴.",
+        "src": "Fowler, martinfowler.com, \"CircuitBreaker\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-bluegreen",
+        "term": "블루-그린 배포",
+        "en": "Blue-Green Deployment",
+        "cat": "백엔드 심화",
+        "def": "운영 중인 환경(블루)과 동일한 새 환경(그린)을 하나 더 준비해 배포한 뒤, 트래픽을 한 번에 새 환경으로 전환해 다운타임과 롤백 위험을 줄이는 배포 전략.",
+        "src": "Fowler, martinfowler.com, \"BlueGreenDeployment\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-canary",
+        "term": "카나리 배포",
+        "en": "Canary Deployment",
+        "cat": "백엔드 심화",
+        "def": "새 버전을 전체 트래픽이 아닌 일부 사용자에게만 먼저 노출해 문제가 없는지 확인한 뒤, 점진적으로 트래픽 비율을 늘려가며 전체로 확대 배포하는 전략.",
+        "src": "Google SRE, \"Canary Release\" 관련 문서 (sre.google)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-autoscale",
+        "term": "오토스케일링",
+        "en": "Auto Scaling",
+        "cat": "백엔드 심화",
+        "def": "CPU 사용률이나 요청량 같은 지표를 기준으로 서버 인스턴스 수를 자동으로 늘리거나 줄여, 트래픽 변화에 맞춰 비용과 성능의 균형을 맞추는 기법.",
+        "src": "AWS 공식 문서, \"What Is Amazon EC2 Auto Scaling?\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-reverseproxy",
+        "term": "리버스 프록시",
+        "en": "Reverse Proxy",
+        "cat": "백엔드 심화",
+        "def": "클라이언트의 요청을 대신 받아 내부의 실제 서버로 전달해주는 서버로, 로드 밸런싱·SSL 종료·캐싱 등을 처리하며 실제 서버의 구조를 클라이언트로부터 감춰준다.",
+        "src": "Nginx 공식 문서, \"Reverse Proxy\" (nginx.org)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-apigateway",
+        "term": "API 게이트웨이",
+        "en": "API Gateway",
+        "cat": "백엔드 심화",
+        "def": "여러 마이크로서비스로 향하는 요청의 단일 진입점 역할을 하며, 인증·라우팅·요청 제한 등 공통 기능을 각 서비스마다 중복 구현하지 않고 한 곳에서 처리해준다.",
+        "src": "AWS 공식 문서, \"What is Amazon API Gateway?\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-servicemesh",
+        "term": "서비스 메시",
+        "en": "Service Mesh",
+        "cat": "백엔드 심화",
+        "def": "마이크로서비스 간 통신을 애플리케이션 코드가 아닌 별도의 인프라 계층(사이드카 프록시)이 처리하도록 해, 서비스 디스커버리·재시도·모니터링 등을 일관되게 관리하는 구조.",
+        "src": "Istio 공식 문서, \"What is Istio?\" (istio.io)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-observability",
+        "term": "옵저버빌리티 (로그·메트릭·트레이싱)",
+        "en": "Observability",
+        "cat": "백엔드 심화",
+        "def": "시스템 내부 상태를 외부에서 관찰할 수 있게 하는 능력으로, 이벤트 기록인 로그(Log), 수치화된 지표인 메트릭(Metric), 요청이 여러 서비스를 거치는 흐름을 추적하는 트레이싱(Trace) 세 가지 축으로 구성된다.",
+        "src": "OpenTelemetry 공식 문서, \"What is Observability?\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-healthcheck",
+        "term": "헬스체크",
+        "en": "Health Check",
+        "cat": "백엔드 심화",
+        "def": "로드 밸런서나 오케스트레이터가 서버 인스턴스에 주기적으로 상태 확인 요청을 보내, 정상 응답하지 않는 인스턴스를 트래픽 대상에서 자동으로 제외시키는 장애 감지 메커니즘.",
+        "src": "Kubernetes 공식 문서, \"Configure Liveness, Readiness and Startup Probes\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-solid",
+        "term": "SOLID 원칙",
+        "en": "SOLID Principles",
+        "cat": "백엔드 심화",
+        "def": "단일 책임(SRP), 개방-폐쇄(OCP), 리스코프 치환(LSP), 인터페이스 분리(ISP), 의존성 역전(DIP) 다섯 가지 객체지향 설계 원칙의 앞글자를 딴 것으로, 유지보수하기 쉬운 코드를 만들기 위한 지침이다.",
+        "src": "Martin, 《Agile Software Development, Principles, Patterns, and Practices》",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-singleton",
+        "term": "싱글톤 패턴",
+        "en": "Singleton Pattern",
+        "cat": "백엔드 심화",
+        "def": "클래스의 인스턴스가 애플리케이션 전체에서 오직 하나만 생성되도록 보장하고, 그 인스턴스에 접근할 수 있는 전역적인 지점을 제공하는 생성 패턴.",
+        "src": "Gamma, Helm, Johnson, Vlissides(GoF), 《Design Patterns》",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-factory",
+        "term": "팩토리 패턴",
+        "en": "Factory Pattern",
+        "cat": "백엔드 심화",
+        "def": "객체 생성 로직을 별도의 클래스나 메서드로 캡슐화해, 객체를 사용하는 코드가 구체적인 클래스에 직접 의존하지 않고도 인스턴스를 생성할 수 있게 하는 생성 패턴.",
+        "src": "Gamma, Helm, Johnson, Vlissides(GoF), 《Design Patterns》",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-observer",
+        "term": "옵저버 패턴",
+        "en": "Observer Pattern",
+        "cat": "백엔드 심화",
+        "def": "한 객체(주체)의 상태가 변할 때, 이를 구독하고 있는 여러 객체(관찰자)에게 자동으로 변경 사실을 알려주는 행동 패턴으로 이벤트 기반 시스템의 기초가 된다.",
+        "src": "Gamma, Helm, Johnson, Vlissides(GoF), 《Design Patterns》",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-di",
+        "term": "의존성 주입",
+        "en": "Dependency Injection",
+        "cat": "백엔드 심화",
+        "alias": "DI",
+        "def": "객체가 필요로 하는 의존 객체를 스스로 생성하지 않고 외부(주로 프레임워크)에서 주입받는 설계 방식으로, 결합도를 낮추고 테스트하기 쉬운 코드를 만드는 데 도움을 준다.",
+        "src": "Fowler, martinfowler.com, \"Inversion of Control Containers and the Dependency Injection pattern\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-ddd",
+        "term": "도메인 주도 설계",
+        "en": "Domain-Driven Design",
+        "cat": "백엔드 심화",
+        "alias": "DDD",
+        "def": "소프트웨어의 구조와 언어를 실제 비즈니스 도메인 전문가의 용어(유비쿼터스 언어)에 맞춰 설계하고, 도메인을 명확한 경계(바운디드 컨텍스트)로 나누어 복잡한 비즈니스 로직을 다루는 설계 접근법.",
+        "src": "Evans, 《Domain-Driven Design》(Addison-Wesley, 2003)",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs3-scaleupdown",
+        "term": "수직 확장과 수평 확장",
+        "en": "Scale-up vs Scale-out",
+        "cat": "백엔드 심화",
+        "def": "수직 확장(Scale-up)은 한 서버의 CPU·메모리 사양을 높이는 것이고, 수평 확장(Scale-out)은 서버 대수를 늘려 부하를 분산시키는 것으로, 수평 확장이 일반적으로 더 유연하고 장애에 강하다.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.1",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-ha",
+        "term": "고가용성",
+        "en": "High Availability",
+        "cat": "백엔드 심화",
+        "def": "시스템이 장애 상황에서도 서비스 중단 없이(또는 최소한으로) 계속 동작할 수 있는 능력으로, 흔히 전체 시간 대비 정상 가동 시간의 비율(예: 99.9%)로 표현한다.",
+        "src": "AWS Well-Architected Framework, \"Reliability Pillar\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-loadtest",
+        "term": "부하 테스트",
+        "en": "Load Testing",
+        "cat": "백엔드 심화",
+        "def": "실제 서비스 환경과 유사한 수준의 트래픽을 인위적으로 발생시켜, 시스템이 예상 부하를 견딜 수 있는지와 병목 지점이 어디인지 미리 확인하는 테스트.",
+        "src": "k6, JMeter 등 부하 테스트 도구 공식 문서",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-backpressure",
+        "term": "백프레셔",
+        "en": "Backpressure",
+        "cat": "백엔드 심화",
+        "def": "데이터를 생산하는 속도가 소비하는 속도보다 빠를 때, 소비자가 처리할 수 있는 만큼만 받아들이도록 생산자에게 속도를 늦추라는 신호를 보내 시스템 전체가 과부하로 무너지지 않도록 하는 흐름 제어 기법.",
+        "src": "Reactive Streams 공식 사양 문서 (reactive-streams.org)",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs3-session",
+        "term": "세션과 쿠키",
+        "en": "Session vs Cookie",
+        "cat": "백엔드 심화",
+        "def": "쿠키는 클라이언트(브라우저)에 저장되는 작은 데이터 조각이고, 세션은 서버에 사용자별 상태를 저장하고 클라이언트에는 이를 식별할 세션 ID만 쿠키로 전달하는 방식이다.",
+        "src": "MDN Web Docs, \"Using HTTP cookies\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-tokenauth",
+        "term": "토큰 기반 인증과 세션 기반 인증",
+        "en": "Token-based vs Session-based Authentication",
+        "cat": "백엔드 심화",
+        "def": "세션 기반 인증은 서버가 로그인 상태를 직접 저장·관리하는 반면, 토큰 기반 인증은 서버가 상태를 저장하지 않고 클라이언트가 보낸 토큰(JWT 등)의 서명만 검증해 여러 서버로 쉽게 수평 확장할 수 있다.",
+        "src": "Auth0, \"Session vs Token Based Authentication\" (auth0.com)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-coldstart",
+        "term": "콜드 스타트",
+        "en": "Cold Start",
+        "cat": "백엔드 심화",
+        "def": "서버리스 함수나 컨테이너가 오랫동안 호출되지 않아 종료된 상태에서 새 요청이 들어와 처음부터 인스턴스를 초기화해야 할 때 발생하는 응답 지연 현상.",
+        "src": "AWS 공식 문서, \"Understanding AWS Lambda scaling\" 내 cold start 관련 설명",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-serverless",
+        "term": "서버리스 아키텍처",
+        "en": "Serverless Architecture",
+        "cat": "백엔드 심화",
+        "def": "개발자가 서버 인스턴스를 직접 관리하지 않고, 클라우드 제공자가 요청이 있을 때만 코드를 실행하고 사용한 만큼만 과금하는 방식(예: AWS Lambda)으로 애플리케이션을 구성하는 아키텍처.",
+        "src": "AWS 공식 문서, \"What is Serverless Computing?\"",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-etl",
+        "term": "ETL 파이프라인",
+        "en": "ETL (Extract, Transform, Load)",
+        "cat": "백엔드 심화",
+        "def": "여러 원천 시스템의 데이터를 추출(Extract)하고, 분석에 적합한 형태로 가공(Transform)한 뒤, 데이터 웨어하우스 등 목적지에 적재(Load)하는 데이터 처리 파이프라인.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.10",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-messagebroker",
+        "term": "메시지 전달 보장 방식",
+        "en": "Delivery Guarantees (At-most-once/At-least-once/Exactly-once)",
+        "cat": "백엔드 심화",
+        "def": "메시지 큐가 메시지를 최대 한 번(유실 가능), 최소 한 번(중복 가능), 정확히 한 번(가장 어렵지만 유실·중복 모두 없음) 중 어떤 방식으로 전달을 보장하는지에 따라 시스템 설계가 달라진다.",
+        "src": "Kleppmann, 《Designing Data-Intensive Applications》, Ch.11",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "cs3-cdnedge",
+        "term": "엣지 컴퓨팅",
+        "en": "Edge Computing",
+        "cat": "백엔드 심화",
+        "def": "데이터를 중앙 서버까지 보내지 않고, 사용자와 지리적으로 가까운 엣지 서버(네트워크 말단)에서 미리 처리해 응답 지연을 줄이는 컴퓨팅 방식.",
+        "src": "Cloudflare, \"What is edge computing?\" (cloudflare.com)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "cs3-featureflag",
+        "term": "피처 플래그",
+        "en": "Feature Flag",
+        "cat": "백엔드 심화",
+        "def": "코드를 재배포하지 않고도 설정값만 바꿔 특정 기능을 켜거나 끌 수 있게 하는 기법으로, 일부 사용자에게만 새 기능을 점진적으로 노출하는 카나리 배포나 A/B 테스트에도 활용된다.",
+        "src": "Fowler, martinfowler.com, \"Feature Toggles (aka Feature Flags)\"",
+        "difficulty": "보통"
+      }
+    ]
+  },
+  "fin": {
+    "label": "금융",
+    "heading": "금융 단어 카드",
+    "subtitle": "카드를 클릭해 정의를 확인하고 스스로 기억 여부를 채점하세요",
+    "categories": [
+      "전체",
+      "재무제표/회계",
+      "시장/투자",
+      "금리/통화",
+      "파생상품/리스크",
+      "핀테크/디지털금융",
+      "재무비율/밸류에이션",
+      "채권/포트폴리오",
+      "M&A/기업금융",
+      "회계/리스크 심화"
+    ],
+    "terms": [
+      {
+        "id": "fin-bs",
+        "term": "재무상태표",
+        "en": "Balance Sheet",
+        "cat": "재무제표/회계",
+        "def": "특정 시점 기준으로 기업이 보유한 자산, 부채, 자본 현황을 나타내는 재무제표. \"자산 = 부채 + 자본\" 등식이 항상 성립한다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "detail": "자산은 유동자산(1년 내 현금화 가능)과 비유동자산으로, 부채는 유동부채와 비유동부채로 나뉘며, 자본은 자산에서 부채를 뺀 순자산으로 주주에게 귀속되는 몫이다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-is",
+        "term": "손익계산서",
+        "en": "Income Statement",
+        "cat": "재무제표/회계",
+        "def": "일정 기간 동안 기업이 벌어들인 수익에서 비용을 차감해 당기순이익(또는 손실)을 계산해 보여주는 재무제표.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "detail": "매출액에서 매출원가를 빼면 매출총이익, 여기서 판매관리비를 빼면 영업이익, 영업외손익과 법인세를 반영하면 최종적으로 당기순이익이 산출된다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-cf",
+        "term": "현금흐름표",
+        "en": "Cash Flow Statement",
+        "cat": "재무제표/회계",
+        "def": "영업·투자·재무활동을 통해 현금이 어떻게 유입·유출되었는지 보여주는 재무제표.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "detail": "영업활동 현금흐름은 본업에서 번 현금을, 투자활동 현금흐름은 설비·유가증권 매입/매각에 쓴 현금을, 재무활동 현금흐름은 차입·상환·배당 등 자금 조달과 관련된 현금 흐름을 나타낸다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-ebitda",
+        "term": "EBITDA",
+        "en": "EBITDA",
+        "cat": "재무제표/회계",
+        "def": "이자, 세금, 감가상각비, 무형자산상각비를 차감하기 전 영업이익으로, 기업 본연의 현금창출능력을 비교할 때 쓰이는 지표.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "EBITDA = 영업이익 + 감가상각비 + 무형자산상각비로 계산한다. 설비 투자가 많아 감가상각 규모가 서로 다른 기업들의 수익성을 비교할 때 특히 유용하다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-kospi",
+        "term": "코스피 / 코스닥",
+        "en": "KOSPI / KOSDAQ",
+        "cat": "시장/투자",
+        "def": "코스피는 유가증권시장 상장 종목들의 주가 움직임을 종합적으로 나타낸 대표 주가지수이며, 코스닥은 중소·벤처·기술주 중심 시장 지수다.",
+        "src": "한국거래소(KRX), 시장정보",
+        "detail": "코스피는 1980년 1월 4일을 기준시점(100)으로 삼아 시가총액 변동률로 산출하는 시가총액 가중 지수이며, 코스닥은 상대적으로 시가총액이 작은 성장 기업들이 많이 상장돼 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-per",
+        "term": "PER / PBR",
+        "en": "PER / PBR",
+        "cat": "시장/투자",
+        "def": "PER은 주가를 주당순이익으로 나눈 값으로 이익 대비 주가 수준을, PBR은 주가를 주당순자산으로 나눈 값으로 자산 대비 주가 수준을 나타낸다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "PER = 주가 ÷ 주당순이익(EPS), PBR = 주가 ÷ 주당순자산(BPS)으로 계산한다. PER이 높으면 이익 대비 주가가 비싸다고, PBR이 1보다 낮으면 장부가치보다 시장에서 저평가되어 있다고 해석하는 경우가 많다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-mcap",
+        "term": "시가총액",
+        "en": "Market Capitalization",
+        "cat": "시장/투자",
+        "def": "상장 주식 수에 현재 주가를 곱해 산출한 기업(또는 시장 전체)의 가치 지표.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "detail": "시가총액 = 발행주식 수 × 주가로 계산하며, 코스피 시가총액 순위는 삼성전자와 같은 대형주가 상위권을 차지하는 경우가 많다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-div",
+        "term": "배당수익률",
+        "en": "Dividend Yield",
+        "cat": "시장/투자",
+        "def": "1주당 배당금을 현재 주가로 나눈 값으로, 시세차익이 아닌 배당을 통해 얻는 수익률을 나타낸다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "detail": "배당수익률 = (1주당 배당금 ÷ 현재 주가) × 100(%)으로 계산하며, 성장주보다는 이미 이익이 안정적인 성숙 기업(은행·통신주 등)에서 배당수익률이 높게 나타나는 경향이 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-rate",
+        "term": "기준금리",
+        "en": "Base Rate",
+        "cat": "금리/통화",
+        "def": "한국은행 금융통화위원회가 물가안정과 경기조절을 위해 결정하는 정책금리로, 시중은행 예금·대출 금리의 기준이 된다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "한국은행 금융통화위원회는 통상 연 8회 정기회의를 열어 기준금리를 결정하며, 기준금리를 올리면 시중금리도 따라 오르면서 소비와 투자가 위축돼 물가 상승 압력을 낮추는 효과를 기대한다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-fx",
+        "term": "환율",
+        "en": "Exchange Rate",
+        "cat": "금리/통화",
+        "def": "한 나라의 통화와 다른 나라 통화 간의 교환 비율.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "원/달러 환율이 오르면(원화 가치 하락) 수출 기업에는 유리하지만 수입 원자재 가격 부담이 커지고, 환율이 내리면(원화 가치 상승) 반대의 효과가 나타난다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-inf",
+        "term": "인플레이션",
+        "en": "Inflation",
+        "cat": "금리/통화",
+        "def": "물가 수준이 지속적으로 상승해 화폐의 실질 구매력이 하락하는 현상.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "적당한 인플레이션은 경제 성장의 신호로 여겨지지만 지나치게 높으면 화폐 가치가 급격히 떨어지고, 반대로 물가가 지속적으로 하락하는 디플레이션은 소비와 투자를 위축시켜 경기 침체로 이어질 수 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-qe",
+        "term": "양적완화",
+        "en": "Quantitative Easing",
+        "cat": "금리/통화",
+        "alias": "QE",
+        "def": "중앙은행이 기준금리를 더 내리기 어려운 상황에서 국채 등의 자산을 대규모로 매입해 시중에 유동성을 직접 공급하는 비전통적 통화정책.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "중앙은행이 시중은행으로부터 국채를 사들이면 그 대금이 시중은행 계좌로 들어가 유동성이 늘어나고, 이는 대출 확대와 자산 가격 상승으로 이어질 수 있다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-futures",
+        "term": "선물",
+        "en": "Futures",
+        "cat": "파생상품/리스크",
+        "def": "특정 자산을 미래의 정해진 시점에 미리 약정한 가격으로 사거나 팔기로 약속하는 표준화된 계약.",
+        "src": "한국거래소(KRX), 파생상품시장 소개",
+        "detail": "선물은 거래소를 통해 표준화된 조건(만기일, 수량 등)으로 거래되고 일일 정산이 이루어지는 반면, 선도(forward)는 당사자 간 사적으로 계약해 만기에 한 번만 정산한다는 차이가 있다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin-option",
+        "term": "옵션",
+        "en": "Option",
+        "cat": "파생상품/리스크",
+        "def": "특정 자산을 미리 정한 가격에 사거나(콜옵션) 팔 수 있는(풋옵션) 권리를 매매하는 계약.",
+        "src": "한국거래소(KRX), 파생상품시장 소개",
+        "detail": "콜옵션 매수자는 기초자산 가격이 오를수록, 풋옵션 매수자는 내릴수록 이익을 보며, 옵션 매수자의 손실은 지불한 프리미엄으로 한정되지만 매도자의 손실은 이론상 무제한일 수 있다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin-hedge",
+        "term": "헤지",
+        "en": "Hedge",
+        "cat": "파생상품/리스크",
+        "def": "보유 자산이나 향후 거래에서 발생할 수 있는 가격 변동 위험을 파생상품을 이용해 상쇄시키는 위험 관리 기법.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "detail": "예를 들어 원자재를 미래에 살 계획인 기업이 가격 상승이 걱정된다면 선물을 미리 매수해두어, 실제 가격이 오르더라도 선물에서 발생한 이익으로 현물 구매 비용 증가분을 상쇄할 수 있다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin-cds",
+        "term": "신용부도스와프",
+        "en": "Credit Default Swap",
+        "cat": "파생상품/리스크",
+        "alias": "CDS",
+        "def": "채권 발행 기업이나 국가의 부도(신용사건) 위험을 사고파는 파생상품.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "보장매입자(protection buyer)는 정기적으로 프리미엄을 지불하고, 실제로 부도(신용사건)가 발생하면 보장매도자(protection seller)로부터 손실을 보전받는 구조다.",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin-openbank",
+        "term": "오픈뱅킹",
+        "en": "Open Banking",
+        "cat": "핀테크/디지털금융",
+        "def": "하나의 애플리케이션에서 여러 은행의 계좌 조회와 이체 기능을 이용할 수 있도록 표준화된 API로 금융결제망을 개방한 서비스.",
+        "src": "금융위원회, 오픈뱅킹 서비스 안내",
+        "detail": "오픈뱅킹 이전에는 은행마다 별도의 앱과 인증을 거쳐야 했지만, 도입 이후에는 하나의 API 표준으로 여러 은행의 계좌 조회·이체 기능을 한 앱에서 이용할 수 있게 되었다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-mydata",
+        "term": "마이데이터",
+        "en": "MyData",
+        "cat": "핀테크/디지털금융",
+        "def": "개인이 여러 기관에 흩어진 자신의 신용정보를 한 곳에서 조회하고 원하는 사업자에게 전송해 맞춤형 서비스를 받게 하는 제도.",
+        "src": "금융위원회, 「마이데이터 서비스 안내」",
+        "detail": "마이데이터 사업자는 정보주체(개인)의 동의를 받아 은행·카드·보험 등 여러 기관에 흩어진 신용정보를 한곳에 모아 보여주고, 이를 바탕으로 맞춤형 자산관리나 상품 추천 서비스를 제공한다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-block",
+        "term": "블록체인 / 디지털자산",
+        "en": "Blockchain / Digital Asset",
+        "cat": "핀테크/디지털금융",
+        "def": "거래 기록을 중앙 서버가 아닌 여러 참여자의 분산 원장에 함께 기록·검증해 위변조를 어렵게 만드는 기술.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "detail": "새로운 거래가 발생하면 여러 참여자(노드)가 이를 검증한 뒤 블록으로 묶어 기존 체인에 연결하는데, 한 번 연결된 블록의 내용을 몰래 바꾸려면 이후 모든 블록과 대다수 참여자의 기록을 동시에 조작해야 해서 사실상 불가능에 가깝다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin-pg",
+        "term": "PG사 / 결제대행",
+        "en": "Payment Gateway",
+        "cat": "핀테크/디지털금융",
+        "def": "온라인 가맹점을 대신해 신용카드사, 은행 등 여러 결제 수단과의 연동을 처리해주는 결제대행 서비스 사업자.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "detail": "이용자가 온라인 쇼핑몰에서 결제하면 PG사가 카드사·은행 등과의 통신을 대신 처리해 승인 결과를 가맹점에 전달하며, 가맹점은 PG사와 계약 하나만으로 여러 결제 수단을 지원할 수 있게 된다.",
+        "difficulty": "쉬움"
+      },
+      {
+        "id": "fin2-roe",
+        "term": "ROE (자기자본이익률)",
+        "en": "Return on Equity",
+        "cat": "재무비율/밸류에이션",
+        "def": "당기순이익을 자기자본으로 나눈 비율로, 주주가 투자한 자본을 회사가 얼마나 효율적으로 굴려 이익을 냈는지를 나타내는 대표적인 수익성 지표.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-roa",
+        "term": "ROA (총자산이익률)",
+        "en": "Return on Assets",
+        "cat": "재무비율/밸류에이션",
+        "def": "당기순이익을 총자산으로 나눈 비율로, 부채를 포함한 회사의 전체 자산을 얼마나 효율적으로 활용해 이익을 냈는지를 보여주는 지표.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-debtratio",
+        "term": "부채비율",
+        "en": "Debt Ratio",
+        "cat": "재무비율/밸류에이션",
+        "def": "부채총계를 자기자본으로 나눈 비율로, 회사가 자기자본 대비 얼마나 많은 부채를 지고 있는지를 나타내며 비율이 높을수록 재무적 위험이 크다고 본다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-currentratio",
+        "term": "유동비율",
+        "en": "Current Ratio",
+        "cat": "재무비율/밸류에이션",
+        "def": "유동자산을 유동부채로 나눈 비율로, 1년 내 갚아야 할 빚을 1년 내 현금화 가능한 자산으로 얼마나 감당할 수 있는지를 보여주는 단기 지급 능력 지표.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-dcf",
+        "term": "DCF (현금흐름할인법)",
+        "en": "Discounted Cash Flow",
+        "cat": "재무비율/밸류에이션",
+        "def": "기업이 미래에 벌어들일 것으로 예상되는 현금흐름을 적정 할인율로 현재 가치로 환산해 합산함으로써 기업이나 자산의 가치를 추정하는 밸류에이션 방법.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-evebitda",
+        "term": "EV/EBITDA",
+        "en": "Enterprise Value to EBITDA",
+        "cat": "재무비율/밸류에이션",
+        "def": "기업가치(EV, 시가총액+순부채)를 EBITDA로 나눈 배수로, 자본구조나 감가상각 방식이 다른 기업들 간의 상대가치를 비교할 때 PER과 함께 널리 쓰이는 지표.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-margins",
+        "term": "매출총이익률·영업이익률·순이익률",
+        "en": "Gross/Operating/Net Margin",
+        "cat": "재무비율/밸류에이션",
+        "def": "매출총이익률은 매출에서 매출원가를 뺀 비율, 영업이익률은 여기서 판관비까지 뺀 비율, 순이익률은 모든 비용과 세금을 반영한 최종 이익의 매출 대비 비율로, 단계별로 기업의 수익성을 세분화해 보여준다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-wacc",
+        "term": "WACC (가중평균자본비용)",
+        "en": "Weighted Average Cost of Capital",
+        "cat": "재무비율/밸류에이션",
+        "def": "기업이 자기자본과 타인자본(부채)을 조달하는 데 드는 비용을 각각의 비중으로 가중평균한 값으로, DCF 밸류에이션에서 미래 현금흐름을 할인하는 할인율로 흔히 사용된다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-breakeven",
+        "term": "손익분기점",
+        "en": "Break-even Point",
+        "cat": "재무비율/밸류에이션",
+        "def": "매출액과 총비용(고정비+변동비)이 같아져 이익도 손실도 발생하지 않는 판매량 또는 매출액 수준.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-coe",
+        "term": "자기자본비용 (CAPM)",
+        "en": "Cost of Equity (CAPM)",
+        "cat": "재무비율/밸류에이션",
+        "def": "주주가 해당 기업에 투자함으로써 요구하는 최소한의 기대수익률로, 무위험이자율에 시장위험 프리미엄과 베타를 곱한 값을 더해 추정하는 자본자산가격결정모형(CAPM)이 대표적으로 쓰인다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-bond",
+        "term": "채권",
+        "en": "Bond",
+        "cat": "채권/포트폴리오",
+        "def": "정부나 기업이 투자자로부터 자금을 빌리면서 정해진 이자(표면금리)를 정기적으로 지급하고 만기에 원금을 상환할 것을 약속하며 발행하는 증권.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-yieldprice",
+        "term": "채권 가격과 수익률의 역관계",
+        "en": "Bond Price-Yield Relationship",
+        "cat": "채권/포트폴리오",
+        "def": "시장금리(수익률)가 오르면 기존에 발행된 낮은 표면금리 채권의 매력이 떨어져 채권 가격은 하락하고, 반대로 시장금리가 내리면 기존 채권 가격은 상승하는 역의 관계를 갖는다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-duration",
+        "term": "듀레이션",
+        "en": "Duration",
+        "cat": "채권/포트폴리오",
+        "def": "채권 투자 원금을 회수하는 데 걸리는 가중평균 기간을 나타내는 지표로, 듀레이션이 길수록 금리 변화에 채권 가격이 더 민감하게 반응한다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-creditrating",
+        "term": "신용등급",
+        "en": "Credit Rating",
+        "cat": "채권/포트폴리오",
+        "def": "신용평가사가 채권 발행자의 원리금 상환 능력을 평가해 AAA부터 D까지의 등급으로 나타낸 것으로, 등급이 낮을수록 부도 위험이 크다고 평가되어 통상 더 높은 금리를 요구받는다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-diversification",
+        "term": "분산투자",
+        "en": "Diversification",
+        "cat": "채권/포트폴리오",
+        "def": "서로 다른 자산이나 종목에 나누어 투자해, 특정 자산 하나의 가격 하락이 전체 포트폴리오에 미치는 영향을 줄이는 위험 관리 전략.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-beta",
+        "term": "베타",
+        "en": "Beta",
+        "cat": "채권/포트폴리오",
+        "def": "개별 종목이나 포트폴리오의 수익률이 시장 전체의 수익률 변화에 얼마나 민감하게 반응하는지를 나타내는 지표로, 베타가 1보다 크면 시장보다 변동성이 크다는 뜻이다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-sharpe",
+        "term": "샤프 지수",
+        "en": "Sharpe Ratio",
+        "cat": "채권/포트폴리오",
+        "def": "포트폴리오가 부담한 위험(변동성) 한 단위당 무위험 수익률을 초과해 얻은 수익이 얼마인지를 나타내는 지표로, 값이 클수록 위험 대비 효율적인 투자였다고 평가한다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-emh",
+        "term": "효율적 시장 가설",
+        "en": "Efficient Market Hypothesis",
+        "cat": "채권/포트폴리오",
+        "alias": "EMH",
+        "def": "모든 이용 가능한 정보가 이미 자산 가격에 반영되어 있어, 공개된 정보만으로는 시장을 지속적으로 이기며 초과 수익을 낼 수 없다는 가설.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-govcorp",
+        "term": "국채와 회사채",
+        "en": "Treasury Bond vs Corporate Bond",
+        "cat": "채권/포트폴리오",
+        "def": "국채는 정부가 발행해 신용 위험이 가장 낮다고 여겨지는 채권이고, 회사채는 기업이 발행해 상대적으로 부도 위험이 크지만 그만큼 더 높은 금리를 제공하는 경우가 많다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-yieldcurve",
+        "term": "수익률 곡선",
+        "en": "Yield Curve",
+        "cat": "채권/포트폴리오",
+        "def": "만기가 다른 채권들의 수익률을 연결한 곡선으로, 보통 장기 금리가 단기 금리보다 높은 우상향 형태를 띠지만 장단기 금리가 역전되면 경기 침체의 신호로 해석되기도 한다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-ma",
+        "term": "M&A (인수합병)",
+        "en": "Mergers and Acquisitions",
+        "cat": "M&A/기업금융",
+        "def": "한 기업이 다른 기업의 경영권을 인수하거나(인수) 두 기업이 하나로 합쳐지는(합병) 것을 통칭하는 말로, 신사업 진출이나 시장 지배력 확대를 위한 대표적인 기업 전략이다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-lbo",
+        "term": "LBO (차입매수)",
+        "en": "Leveraged Buyout",
+        "cat": "M&A/기업금융",
+        "def": "인수하려는 기업의 자산이나 미래 현금흐름을 담보로 대규모 자금을 빌려 기업을 인수한 뒤, 인수 후 그 기업이 벌어들이는 현금흐름으로 빌린 돈을 갚아나가는 인수 방식.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-ipo",
+        "term": "IPO (기업공개)",
+        "en": "Initial Public Offering",
+        "cat": "M&A/기업금융",
+        "def": "그동안 소수의 주주만 보유하던 비상장 기업의 주식을 일반 투자자에게 처음으로 공개해 증권시장에 상장시키는 절차.",
+        "src": "한국거래소(KRX), 상장 안내",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-capitalincrease",
+        "term": "유상증자와 무상증자",
+        "en": "Rights Offering vs Bonus Issue",
+        "cat": "M&A/기업금융",
+        "def": "유상증자는 투자자에게서 돈을 받고 새 주식을 발행해 자본을 늘리는 것이고, 무상증자는 대가 없이 기존 주주에게 주식을 추가로 나눠주는 것으로 실질적인 자본 유입은 없다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-buyback",
+        "term": "자사주 매입",
+        "en": "Stock Buyback",
+        "cat": "M&A/기업금융",
+        "def": "기업이 자기 자금으로 시장에서 자기 회사의 주식을 사들이는 것으로, 유통 주식 수를 줄여 주당순이익(EPS)을 높이거나 주가를 부양하려는 목적으로 흔히 활용된다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-stockoption",
+        "term": "스톡옵션",
+        "en": "Stock Option",
+        "cat": "M&A/기업금융",
+        "def": "임직원에게 미래의 정해진 시점에 미리 정한 가격으로 자사주를 살 수 있는 권리를 부여하는 보상 제도로, 회사 주가가 오를수록 임직원의 이익도 커지도록 유인을 맞춘다.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-vc",
+        "term": "벤처캐피탈",
+        "en": "Venture Capital",
+        "cat": "M&A/기업금융",
+        "alias": "VC",
+        "def": "높은 성장 가능성을 지녔지만 위험도 큰 초기 단계 기업(스타트업)에 지분투자 형태로 자금을 공급하고, 이후 기업가치 상승을 통해 수익을 추구하는 투자 주체.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-series",
+        "term": "시리즈 투자 라운드",
+        "en": "Series A/B/C Funding",
+        "cat": "M&A/기업금융",
+        "def": "스타트업이 성장 단계에 따라 순차적으로 받는 투자 라운드로, 시드·시리즈 A·B·C로 갈수록 일반적으로 투자 규모와 기업가치 평가액이 커진다.",
+        "src": "벤처투자 업계 관행 용어(스타트업 생태계 공통 용어)",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-valuation",
+        "term": "밸류에이션",
+        "en": "Valuation",
+        "cat": "M&A/기업금융",
+        "def": "기업이나 자산이 얼마의 가치를 지니는지를 추정하는 작업으로, DCF·상대가치 비교(PER, EV/EBITDA 등)·순자산가치 등 다양한 방법이 함께 활용된다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-cp",
+        "term": "기업어음 (CP)",
+        "en": "Commercial Paper",
+        "cat": "M&A/기업금융",
+        "def": "신용도가 높은 기업이 단기 운영자금을 조달하기 위해 발행하는 만기 1년 이내의 무담보 어음으로, 은행 대출보다 절차가 간단하고 금리가 낮은 경우가 많다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "보통"
+      },
+      {
+        "id": "fin2-depreciation",
+        "term": "감가상각",
+        "en": "Depreciation",
+        "cat": "회계/리스크 심화",
+        "def": "건물, 기계 등 시간이 지나며 가치가 감소하는 유형자산의 취득원가를 사용 기간에 걸쳐 비용으로 나누어 배분하는 회계 처리 방법.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-deferredtax",
+        "term": "이연법인세",
+        "en": "Deferred Tax",
+        "cat": "회계/리스크 심화",
+        "def": "회계기준과 세법상 이익 인식 시점의 차이로 인해, 실제 낸 세금과 회계상 인식한 법인세비용이 달라질 때 그 차이를 자산 또는 부채로 인식해 향후 조정하는 회계 항목.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-provision",
+        "term": "충당부채",
+        "en": "Provision",
+        "cat": "회계/리스크 심화",
+        "def": "지출 시기나 금액이 아직 확정되지 않았지만, 향후 발생할 가능성이 높고 금액을 합리적으로 추정할 수 있는 의무를 미리 부채로 인식해두는 회계 항목(예: 제품보증충당부채).",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-consolidated",
+        "term": "연결재무제표",
+        "en": "Consolidated Financial Statements",
+        "cat": "회계/리스크 심화",
+        "def": "지배기업과 종속기업(자회사)을 하나의 경제적 실체로 보고, 그룹 전체의 자산·부채·손익을 합산해 작성하는 재무제표.",
+        "src": "금융감독원 FINE, 「금융용어사전」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-audit",
+        "term": "내부통제와 회계감사",
+        "en": "Internal Control & Audit",
+        "cat": "회계/리스크 심화",
+        "def": "내부통제는 기업 스스로 재무 정보의 신뢰성과 자산 보호를 위해 마련하는 절차·규정이고, 회계감사는 외부의 독립된 감사인이 재무제표가 회계기준에 따라 적정하게 작성되었는지 검증하는 절차다.",
+        "src": "금융감독원, 「외부감사 및 회계 등에 관한 규정」 관련 안내",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-var",
+        "term": "VaR (Value at Risk)",
+        "en": "Value at Risk",
+        "cat": "회계/리스크 심화",
+        "def": "정상적인 시장 상황에서 일정 신뢰수준(예: 95%) 하에 일정 기간 동안 발생할 수 있는 최대 손실 예상 금액을 통계적으로 추정한 리스크 관리 지표.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-stresstest",
+        "term": "스트레스 테스트",
+        "en": "Stress Test",
+        "cat": "회계/리스크 심화",
+        "def": "금융위기와 같은 극단적이지만 발생 가능한 시나리오를 가정해, 금융회사나 포트폴리오가 그 상황에서 얼마나 큰 손실을 견딜 수 있는지 미리 점검하는 위험 관리 기법.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-basel",
+        "term": "바젤 규제",
+        "en": "Basel III",
+        "cat": "회계/리스크 심화",
+        "def": "국제결제은행(BIS) 산하 바젤은행감독위원회가 마련한 은행 건전성 규제로, 은행이 위험가중자산 대비 일정 비율 이상의 자기자본(자본비율)을 반드시 보유하도록 요구해 금융위기 재발을 방지하려는 국제 기준.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-reserve",
+        "term": "지급준비율",
+        "en": "Reserve Requirement Ratio",
+        "cat": "회계/리스크 심화",
+        "def": "은행이 고객으로부터 받은 예금 중 일정 비율을 대출하지 않고 중앙은행에 의무적으로 예치해야 하는 비율로, 중앙은행이 이 비율을 조정해 시중 통화량에 영향을 줄 수 있다.",
+        "src": "한국은행, 「경제금융용어 700선」",
+        "difficulty": "어려움"
+      },
+      {
+        "id": "fin2-shortselling",
+        "term": "공매도",
+        "en": "Short Selling",
+        "cat": "회계/리스크 심화",
+        "def": "주식을 보유하지 않은 상태에서 다른 투자자에게 주식을 빌려 먼저 팔고, 이후 주가가 하락하면 시장에서 싸게 사서 갚아 그 차익을 얻으려는 투자 기법.",
+        "src": "한국거래소(KRX), 공매도 제도 안내",
+        "difficulty": "어려움"
+      }
+    ]
+  },
+  "company": {
+    "label": "기업면접대비",
+    "heading": "토스플레이스 서버 개발 면접대비",
+    "subtitle": "실제 채용공고·공식 기술 블로그에 명시된 기업별 기술·용어 모음",
+    "categories": [
+      "전체",
+      "언어/프레임워크",
+      "데이터 저장소",
+      "인프라/운영",
+      "조직/방법론"
+    ],
+    "terms": [
+      {
+        "id": "co-javakotlin",
+        "term": "Java와 Kotlin",
+        "en": "Java / Kotlin",
+        "cat": "언어/프레임워크",
+        "def": "토스 서버 개발팀이 주력으로 사용하는 프로그래밍 언어로, Kotlin은 JVM 위에서 동작하며 Java와 100% 상호운용되면서도 널 안정성(null safety)과 간결한 문법을 제공해 최근 서버 개발에서 채택이 늘고 있다.",
+        "src": "토스플레이스 Server Developer(Platform) 채용공고 (wanted.co.kr/wd/238421)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-spring",
+        "term": "Spring Framework",
+        "en": "Spring Framework",
+        "cat": "언어/프레임워크",
+        "def": "자바/코틀린 기반 서버 애플리케이션을 개발하기 위한 대표적인 오픈소스 프레임워크로, 의존성 주입(DI)과 관점 지향 프로그래밍(AOP)을 핵심 원리로 삼아 대규모 서비스에서 널리 쓰인다.",
+        "src": "Spring 공식 문서, \"Spring Framework Overview\" (spring.io); 토스증권 Server Developer(Platform) 채용공고(LinkedIn)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-tomcat",
+        "term": "Tomcat",
+        "en": "Apache Tomcat",
+        "cat": "언어/프레임워크",
+        "def": "자바 서블릿과 JSP를 실행할 수 있게 해주는 오픈소스 웹 애플리케이션 서버(WAS)로, Spring Boot 애플리케이션은 기본적으로 내장 톰캣을 통해 실행된다.",
+        "src": "Apache Tomcat 공식 문서 (tomcat.apache.org); 토스증권 Server Developer(Platform) 채용공고(LinkedIn)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-redis",
+        "term": "Redis",
+        "en": "Redis",
+        "cat": "데이터 저장소",
+        "def": "데이터를 디스크가 아닌 메모리에 저장해 매우 빠른 응답 속도를 제공하는 인메모리 키-값 저장소로, 캐시, 세션 저장소, 분산 락 구현 등에 널리 활용된다.",
+        "src": "Redis 공식 문서, \"What is Redis?\" (redis.io); 토스플레이스 Server Developer(Platform) 채용공고(offercent.co.kr)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-kafka",
+        "term": "Kafka",
+        "en": "Apache Kafka",
+        "cat": "데이터 저장소",
+        "def": "대용량 실시간 데이터 스트림을 안정적으로 주고받기 위한 분산 메시지 큐 시스템으로, 이벤트를 디스크에 순차적으로 기록해 높은 처리량과 내구성을 동시에 제공한다.",
+        "src": "Apache Kafka 공식 문서, \"Introduction\" (kafka.apache.org); 토스플레이스 Server Developer(Platform) 채용공고(offercent.co.kr)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-elk",
+        "term": "ELK 스택",
+        "en": "Elasticsearch, Logstash, Kibana",
+        "cat": "데이터 저장소",
+        "def": "Elasticsearch(검색·저장), Logstash(수집·가공), Kibana(시각화) 세 오픈소스를 조합해 대량의 로그 데이터를 수집하고 검색·분석·모니터링하는 데 쓰이는 로그 관리 스택.",
+        "src": "Elastic 공식 문서, \"What is the ELK Stack?\" (elastic.co); 토스플레이스 Server Developer(Platform) 채용공고(offercent.co.kr)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-mysql",
+        "term": "MySQL",
+        "en": "MySQL",
+        "cat": "데이터 저장소",
+        "def": "가장 널리 쓰이는 오픈소스 관계형 데이터베이스 관리 시스템(RDBMS) 중 하나로, 안정성과 폭넓은 생태계 덕분에 다양한 규모의 서비스에서 기본 데이터베이스로 채택된다.",
+        "src": "Oracle MySQL 공식 문서 (dev.mysql.com); 토스증권 Server Developer(Platform) 채용공고(LinkedIn)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-mongodb",
+        "term": "MongoDB",
+        "en": "MongoDB",
+        "cat": "데이터 저장소",
+        "def": "스키마가 고정되지 않은 JSON과 유사한 문서(document) 형태로 데이터를 저장하는 대표적인 NoSQL 데이터베이스로, 유연한 데이터 구조와 수평 확장(샤딩)에 강점이 있다.",
+        "src": "MongoDB 공식 문서, \"What is MongoDB?\" (mongodb.com); 토스증권 Server Developer(Platform) 채용공고(LinkedIn)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-influxdb",
+        "term": "InfluxDB",
+        "en": "InfluxDB",
+        "cat": "데이터 저장소",
+        "def": "시간에 따라 계속 쌓이는 데이터(시계열 데이터)를 저장하고 조회하는 데 특화된 데이터베이스로, 서버 CPU·메모리 사용률 같은 모니터링 지표를 저장하는 데 흔히 쓰인다.",
+        "src": "InfluxData 공식 문서, \"What is InfluxDB?\" (influxdata.com); 토스증권 Server Developer(Platform) 채용공고(LinkedIn)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-grafana",
+        "term": "Grafana",
+        "en": "Grafana",
+        "cat": "인프라/운영",
+        "def": "다양한 데이터 소스(InfluxDB, Prometheus 등)에 저장된 지표를 실시간 대시보드로 시각화해주는 오픈소스 모니터링 도구로, 시스템 상태를 한눈에 파악하는 데 활용된다.",
+        "src": "Grafana Labs 공식 문서 (grafana.com); 토스증권 Server Developer(Platform) 채용공고(LinkedIn)",
+        "difficulty": "보통",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-haproxy",
+        "term": "HAProxy",
+        "en": "HAProxy",
+        "cat": "인프라/운영",
+        "def": "고가용성과 로드 밸런싱을 목적으로 널리 쓰이는 오픈소스 TCP/HTTP 프록시 소프트웨어로, 여러 백엔드 서버로 트래픽을 분산시키는 역할을 한다.",
+        "src": "HAProxy 공식 문서 (haproxy.org); 토스뱅크 Server Developer(Platform) 채용공고(LinkedIn)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-apm",
+        "term": "APM",
+        "en": "Application Performance Monitoring",
+        "cat": "인프라/운영",
+        "def": "애플리케이션의 응답 시간, 에러율, 처리량 등 성능 지표를 실시간으로 수집·분석해, 장애나 병목 구간을 빠르게 찾아낼 수 있도록 돕는 모니터링 도구·기법.",
+        "src": "토스뱅크 Server Developer(Platform) 채용공고 (LinkedIn)",
+        "difficulty": "보통",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-fds",
+        "term": "FDS",
+        "en": "Fraud Detection System",
+        "cat": "인프라/운영",
+        "def": "결제나 금융 거래 데이터를 실시간으로 분석해 이상 거래(사기, 도용 등) 패턴을 자동으로 탐지하고 차단하는 이상거래탐지 시스템.",
+        "src": "토스뱅크 Server Developer(Platform) 채용공고 (LinkedIn)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-distlock",
+        "term": "분산 락",
+        "en": "Distributed Lock",
+        "cat": "인프라/운영",
+        "def": "여러 대의 서버로 이루어진 분산 환경에서, 동시에 같은 자원에 접근하는 것을 막기 위해 Redis 등 외부 저장소를 이용해 구현하는 락 메커니즘.",
+        "src": "토스플레이스 Server Developer(Platform) 채용공고 (offercent.co.kr)",
+        "difficulty": "보통",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-messaging",
+        "term": "메시징 시스템",
+        "en": "Messaging System",
+        "cat": "인프라/운영",
+        "def": "서비스 간 데이터를 비동기로 안전하게 전달하기 위해 Kafka 같은 메시지 브로커를 활용해 구축하는 시스템으로, 대용량 메시지 발송이나 이벤트 처리에 쓰인다.",
+        "src": "토스뱅크 Server Developer(Platform) 채용공고 (LinkedIn)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-apigateway",
+        "term": "API 게이트웨이",
+        "en": "API Gateway",
+        "cat": "인프라/운영",
+        "def": "여러 마이크로서비스나 사일로 조직의 API 앞단에서 인증, 라우팅, 로깅 같은 공통 기능을 단일 진입점에서 처리해주는 게이트웨이로, 토스의 서버 플랫폼팀이 사일로 조직들을 위해 공통으로 제공하는 대표적인 플랫폼 서비스다.",
+        "src": "토스플레이스 Server Developer(Platform) 채용공고 (offercent.co.kr)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-sre",
+        "term": "SRE",
+        "en": "Site Reliability Engineering",
+        "cat": "조직/방법론",
+        "def": "소프트웨어 엔지니어링 기법을 시스템 운영에 적용해, 서비스의 안정성과 가용성을 측정 가능한 목표(SLI/SLO) 기반으로 관리하는 역할이자 방법론.",
+        "src": "토스플레이스 Server Developer(Platform) 채용공고 (wanted.co.kr/wd/238421)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-devops",
+        "term": "DevOps",
+        "en": "DevOps",
+        "cat": "조직/방법론",
+        "def": "개발(Development)과 운영(Operations)을 분리하지 않고 긴밀하게 협업시켜, 배포 파이프라인을 자동화하고 더 빠르고 안정적으로 서비스를 릴리스하는 문화이자 방법론.",
+        "src": "토스플레이스 Server Developer(Platform) 채용공고 (wanted.co.kr/wd/238421)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-troubleshoot",
+        "term": "트러블슈팅",
+        "en": "Troubleshooting",
+        "cat": "조직/방법론",
+        "def": "Spring, JVM, OS, 네트워크 등 여러 레이어에 걸쳐 발생하는 장애나 성능 문제의 원인을 로그, 모니터링 지표, 스레드 덤프 등을 통해 추적하고 해결하는 과정.",
+        "src": "토스증권 Server Developer(Platform) 채용공고 (LinkedIn)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-perftuning",
+        "term": "성능 튜닝",
+        "en": "Performance Tuning",
+        "cat": "조직/방법론",
+        "def": "JVM 힙 크기, GC 옵션, 커넥션 풀 크기, 쿼리 인덱스 등 시스템의 여러 설정값을 조정해 응답 속도와 처리량을 개선하는 작업.",
+        "src": "토스증권 Server Developer(Platform) 채용공고 (LinkedIn)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-largescale",
+        "term": "대규모 실시간 트래픽 처리",
+        "en": "Large-scale Real-time Traffic Handling",
+        "cat": "조직/방법론",
+        "def": "동시에 몰리는 대량의 요청을 지연이나 장애 없이 처리할 수 있도록 시스템을 설계·운영하는 역량으로, 로드 밸런싱·캐싱·오토스케일링 등 여러 기법이 함께 활용된다.",
+        "src": "토스플레이스 Server Developer(Platform) 채용공고 (offercent.co.kr)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-jpa",
+        "term": "JPA와 Hibernate",
+        "en": "JPA / Hibernate",
+        "cat": "언어/프레임워크",
+        "def": "JPA(Java Persistence API)는 자바 객체와 관계형 데이터베이스를 매핑하기 위한 표준 인터페이스이고, Hibernate는 이 JPA 표준을 구현한 대표적인 ORM 프레임워크로 실제 SQL 실행을 담당한다.",
+        "src": "토스플레이스 Server Developer(Platform/Product) 채용공고 (toss.im/career, job_id=4071141003)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-springcloud",
+        "term": "Spring Cloud",
+        "en": "Spring Cloud Ecosystem",
+        "cat": "언어/프레임워크",
+        "def": "Spring Framework를 기반으로 분산 시스템에서 필요한 설정 관리, 서비스 디스커버리, 회로 차단기 등 마이크로서비스 공통 기능들을 쉽게 구성할 수 있도록 지원하는 프로젝트 모음.",
+        "src": "Spring 공식 문서, \"Spring Cloud\" (spring.io/projects/spring-cloud); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "쉬움",
+        "companies": [
+          "토스",
+          "카카오"
+        ]
+      },
+      {
+        "id": "co-istio",
+        "term": "Istio",
+        "en": "Istio",
+        "cat": "인프라/운영",
+        "def": "쿠버네티스 위에서 서비스 메시를 구현하는 대표적인 오픈소스로, 사이드카 프록시를 통해 애플리케이션 코드 수정 없이 서비스 간 트래픽 관리·보안·모니터링을 제공한다.",
+        "src": "Istio 공식 문서, \"What is Istio?\" (istio.io); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-gocd",
+        "term": "GoCD",
+        "en": "GoCD",
+        "cat": "인프라/운영",
+        "def": "코드 변경부터 배포까지 이어지는 파이프라인을 시각적으로 구성하고 관리할 수 있는 오픈소스 지속적 배포(CD) 자동화 도구.",
+        "src": "GoCD 공식 문서 (gocd.org); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-argocd",
+        "term": "ArgoCD",
+        "en": "ArgoCD",
+        "cat": "인프라/운영",
+        "def": "Git 저장소에 선언해둔 상태를 쿠버네티스 클러스터의 실제 상태와 지속적으로 비교·동기화하는 GitOps 기반의 쿠버네티스 배포 도구.",
+        "src": "Argo CD 공식 문서 (argo-cd.readthedocs.io); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-vault",
+        "term": "Vault",
+        "en": "HashiCorp Vault",
+        "cat": "인프라/운영",
+        "def": "API 키, 비밀번호, 인증서 같은 민감한 정보(시크릿)를 안전하게 저장하고, 접근 권한을 세밀하게 제어하며 관리할 수 있게 해주는 시크릿 관리 도구.",
+        "src": "HashiCorp 공식 문서, \"What is Vault?\" (developer.hashicorp.com); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-podman",
+        "term": "Podman",
+        "en": "Podman",
+        "cat": "인프라/운영",
+        "def": "Docker와 호환되는 명령어를 제공하면서도 데몬 프로세스 없이 컨테이너를 실행할 수 있는 오픈소스 컨테이너 엔진.",
+        "src": "Podman 공식 문서 (podman.io); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-prometheus",
+        "term": "Prometheus",
+        "en": "Prometheus",
+        "cat": "인프라/운영",
+        "def": "시스템과 애플리케이션의 지표(metric)를 주기적으로 수집해 시계열 데이터로 저장하고, 임계값을 벗어나면 알림을 보낼 수 있게 해주는 오픈소스 모니터링·알림 시스템.",
+        "src": "Prometheus 공식 문서, \"Overview\" (prometheus.io); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-thanos",
+        "term": "Thanos",
+        "en": "Thanos",
+        "cat": "인프라/운영",
+        "def": "여러 개의 Prometheus 인스턴스를 하나로 묶어 장기간 데이터를 저장하고 고가용성 쿼리를 가능하게 해주는 오픈소스 확장 시스템.",
+        "src": "Thanos 공식 문서, \"Overview\" (thanos.io); 토스플레이스 채용공고(toss.im/career)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-eda",
+        "term": "이벤트 기반 아키텍처",
+        "en": "Event-Driven Architecture",
+        "cat": "조직/방법론",
+        "def": "컴포넌트들이 직접 서로를 호출하는 대신, 이벤트가 발생하면 이를 구독하고 있는 컴포넌트들이 비동기로 반응해 처리하는 아키텍처 스타일로, 시스템 간 결합도를 낮추고 확장성을 높인다.",
+        "src": "토스플레이스 Server Developer(Product) 채용공고 (toss.im/career, job_id=4071141003)",
+        "difficulty": "보통",
+        "companies": [
+          "토스"
+        ]
+      },
+      {
+        "id": "co-springmvcflux",
+        "term": "Spring MVC와 Spring WebFlux",
+        "en": "Spring MVC vs Spring WebFlux",
+        "cat": "언어/프레임워크",
+        "companies": [
+          "카카오"
+        ],
+        "difficulty": "보통",
+        "def": "Spring MVC는 서블릿 컨테이너 기반으로 요청마다 스레드를 할당해 처리하는 동기·블로킹 방식의 웹 프레임워크이고, Spring WebFlux는 적은 수의 스레드로 많은 요청을 처리할 수 있는 비동기·논블로킹 리액티브 웹 프레임워크다.",
+        "src": "Spring 공식 문서, \"Web on Reactive Stack\" (spring.io); 카카오페이 기술 블로그, \"카카오페이 서버 개발자로 일한다는 것\" (tech.kakaopay.com/post/happy-server-engineer)"
+      },
+      {
+        "id": "co-springsecurity",
+        "term": "Spring Security",
+        "en": "Spring Security",
+        "cat": "언어/프레임워크",
+        "companies": [
+          "카카오"
+        ],
+        "difficulty": "쉬움",
+        "def": "Spring 기반 애플리케이션에 인증(authentication)과 인가(authorization) 기능을 손쉽게 적용할 수 있게 해주는 보안 프레임워크로, 카카오페이 어드민 서비스의 인증 처리에도 쓰인다.",
+        "src": "Spring 공식 문서, \"Spring Security\" (spring.io/projects/spring-security); 카카오페이 기술 블로그 (tech.kakaopay.com/post/happy-server-engineer)"
+      },
+      {
+        "id": "co-springbatch",
+        "term": "Spring Batch",
+        "en": "Spring Batch",
+        "cat": "언어/프레임워크",
+        "companies": [
+          "카카오"
+        ],
+        "difficulty": "보통",
+        "def": "대용량 데이터를 정기적으로 읽고 가공하고 저장하는 배치 작업을, 재시작·스킵·트랜잭션 관리 기능과 함께 안정적으로 처리할 수 있게 해주는 Spring 기반 배치 처리 프레임워크.",
+        "src": "Spring 공식 문서, \"Spring Batch\" (spring.io/projects/spring-batch); 카카오페이 기술 블로그 (tech.kakaopay.com/post/happy-server-engineer)"
+      },
+      {
+        "id": "co-querytuning",
+        "term": "쿼리 최적화와 인덱스 튜닝",
+        "en": "Query Optimization & Index Tuning",
+        "cat": "인프라/운영",
+        "companies": [
+          "카카오"
+        ],
+        "difficulty": "보통",
+        "def": "실행 계획(execution plan)을 분석해 불필요한 풀 스캔을 줄이고, 조회 조건에 맞는 인덱스를 설계·조정함으로써 RDBMS의 조회 성능을 개선하는 작업.",
+        "src": "카카오페이 서버 개발자 채용공고 (kakaopay.career.greetinghr.com/ko/o/144295)"
+      },
+      {
+        "id": "co-drscenario",
+        "term": "장애 복구 시나리오",
+        "en": "Disaster Recovery Scenario",
+        "cat": "조직/방법론",
+        "companies": [
+          "카카오"
+        ],
+        "difficulty": "보통",
+        "def": "서버, 데이터베이스, 네트워크 등에서 장애가 발생했을 때 서비스를 얼마나 빠르게 정상 상태로 되돌릴지 미리 설계해두는 절차와 방안으로, 결제처럼 안정성이 특히 중요한 금융 서비스에서 강조된다.",
+        "src": "카카오페이 서버 개발자 채용공고 (kakaopay.career.greetinghr.com/ko/o/144295)"
+      }
+    ]
+  }
+};
+
+// Works inside Claude.ai (uses window.storage) and on any regular web host after deployment (falls back to localStorage).
+const storageAPI = window.storage ? window.storage : {
+  async get(key){ try{ const v = localStorage.getItem(key); return v!==null ? {key, value:v} : null; }catch(e){ return null; } },
+  async set(key, value){ try{ localStorage.setItem(key, value); return {key, value}; }catch(e){ return null; } },
+  async delete(key){ try{ localStorage.removeItem(key); return {key, deleted:true}; }catch(e){ return null; } },
+  async list(prefix){ try{ const keys=Object.keys(localStorage).filter(k=>!prefix||k.startsWith(prefix)); return {keys, prefix}; }catch(e){ return null; } }
+};
+
+let currentTab='cs', activeCat='전체', darkMode=true, searchQuery='', difficultyFilter='전체', activeCompany='전체';
+
+// NOTE: this is a soft client-side gate for a static site (GitHub Pages) — not real security.
+// The password below is visible to anyone who views the page source. Do not use it to protect real secrets.
+const ADMIN_PASSWORD = 'admin1234';
+let isAdmin = false;
+
+const CHANGELOG = [
+  {version:'v2.2', date:'2026-07-21', notes:['README 전면 정리 (목차, 배포 가이드, 관리자 모드 설명, 기술 스택, 알려진 한계 추가)', '이제부터 Claude에게 새 요구사항을 요청할 때마다 이 업데이트 노트에 자동으로 기록']},
+  {version:'v2.1', date:'2026-07-21', notes:['관리자 전용 업데이트 노트 탭 추가', 'GitHub Pages 등 정적 배포 환경에서도 저장 기능이 동작하도록 localStorage 폴백 적용']},
+  {version:'v2.0', date:'2026-07-21', notes:['카테고리 필터를 깔때기 버튼으로, 검색을 돋보기 버튼으로 정리해 상단을 단순화']},
+  {version:'v1.9', date:'2026-07-21', notes:['난이도를 사용자가 직접 태그하도록 변경', '몰랐어요/기억해요 복원 + 전부 표시해야 학습 완료되도록 처리', '카드 간 양방향 이동(‹ ›) 추가']},
+  {version:'v1.8', date:'2026-07-20', notes:['기업면접대비 탭을 버튼형으로 분리', '토스·카카오 채용공고/기술 블로그 기반 용어 36개 추가']},
+  {version:'v1.7', date:'2026-07-20', notes:['CS 심화·백엔드·금융 심화 120개 용어 추가', 'OOP·DDD 등 약어 검색 별칭 추가', '띄어쓰기 무관 검색 기능 추가']},
+  {version:'v1.6', date:'2026-07-20', notes:['다크/라이트 모드 토글 추가', '용어별 상세보기(추가 설명) 기능 추가']},
+  {version:'v1.5', date:'2026-07-19', notes:['용어 카드를 클릭하면 앞뒤로 뒤집히는 플래시카드 방식으로 전환', 'Noto Sans KR + Inter 폰트로 통일']},
+  {version:'v1.0', date:'2026-07-19', notes:['CS·금융 인터뷰 단어장 최초 생성 (44개 용어, 출처 포함)', '4지선다 → OX 퀴즈 순으로 학습 모드 실험']}
+];
+
+async function loadAdmin(){
+  try{ const res = await storageAPI.get('is-admin'); isAdmin = !!(res && res.value==='true'); }
+  catch(e){ isAdmin=false; }
+}
+async function setAdmin(v){
+  isAdmin=v;
+  try{ await storageAPI.set('is-admin', v?'true':'false'); }catch(e){ console.error('저장 실패', e); }
+}
+function renderAdminBtn(){
+  document.getElementById('adminbtn').classList.toggle('active', isAdmin);
+}
+function openLogin(){
+  document.getElementById('loginmodal').style.display='flex';
+  document.getElementById('admin-pw').focus();
+}
+function closeLogin(){
+  document.getElementById('loginmodal').style.display='none';
+  document.getElementById('admin-pw').value='';
+}
+function openChangelog(){
+  document.getElementById('changelog-list').innerHTML = CHANGELOG.map(c=>
+    '<div class="changelog-item"><div class="changelog-ver">'+c.version+' · '+c.date+'</div><ul>'+
+      c.notes.map(n=>'<li>'+n+'</li>').join('')+
+    '</ul></div>'
+  ).join('');
+  document.getElementById('changelogmodal').style.display='flex';
+}
+function closeChangelog(){
+  document.getElementById('changelogmodal').style.display='none';
+}
+function setupAdmin(){
+  const btn = document.getElementById('adminbtn');
+  btn.onclick = ()=>{ isAdmin ? openChangelog() : openLogin(); };
+  document.getElementById('admin-cancel').onclick = closeLogin;
+  document.getElementById('admin-submit').onclick = async ()=>{
+    const val = document.getElementById('admin-pw').value;
+    if(val===ADMIN_PASSWORD){
+      await setAdmin(true);
+      renderAdminBtn();
+      closeLogin();
+      openChangelog();
+    } else {
+      alert('비밀번호가 올바르지 않아요.');
+    }
+  };
+  document.getElementById('admin-pw').onkeydown = (e)=>{ if(e.key==='Enter') document.getElementById('admin-submit').click(); };
+  document.getElementById('changelog-close').onclick = closeChangelog;
+  document.getElementById('admin-logout').onclick = async ()=>{
+    await setAdmin(false);
+    renderAdminBtn();
+    closeChangelog();
+  };
+}
+let queue=[], qIndex=0, finished=false, currentQ=null;
+let ratings={};
+let userDifficulty={};
+let customTerms={cs:[], fin:[], company:[]};
+let showAddForm=false, showManage=false, catPanelOpen=false;
+
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function normSearch(s){ return (s||'').replace(/\s+/g,'').toLowerCase(); }
+function getDifficulty(item){ return userDifficulty[item.id] || item.difficulty || '보통'; }
+const DIFF_LEVELS = ['쉬움','보통','어려움'];
+
+async function loadUserDifficulty(){
+  try{ const res = await storageAPI.get('user-difficulty'); if(res && res.value) userDifficulty = JSON.parse(res.value); }
+  catch(e){ userDifficulty = {}; }
+}
+async function saveUserDifficulty(){
+  try{ await storageAPI.set('user-difficulty', JSON.stringify(userDifficulty)); }catch(e){ console.error('저장 실패', e); }
+}
+
+async function loadCustom(){
+  try{
+    const res = await storageAPI.get('custom-terms');
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      customTerms.cs = parsed.cs || [];
+      customTerms.fin = parsed.fin || [];
+      customTerms.company = parsed.company || [];
+    }
+  }catch(e){ /* 저장된 단어 없음 */ }
+}
+async function saveCustom(){
+  try{ await storageAPI.set('custom-terms', JSON.stringify(customTerms)); }
+  catch(e){ console.error('저장 실패', e); }
+}
+
+async function loadMode(){
+  try{
+    const res = await storageAPI.get('display-mode');
+    if(res && res.value) darkMode = res.value === 'dark';
+  }catch(e){ /* 저장된 모드 없음, 기본값 사용 */ }
+}
+async function saveMode(){
+  try{ await storageAPI.set('display-mode', darkMode ? 'dark' : 'light'); }
+  catch(e){ console.error('저장 실패', e); }
+}
+
+function getTerms(tab){ return DATA[tab].terms.concat(customTerms[tab]); }
+function getCategories(tab){
+  const base = DATA[tab].categories.slice();
+  customTerms[tab].forEach(t=>{ if(!base.includes(t.cat)) base.push(t.cat); });
+  return base;
+}
+
+function startQuiz(){
+  const cats = getCategories(currentTab);
+  if(!cats.includes(activeCat)) activeCat='전체';
+  const all = getTerms(currentTab);
+  let pool = activeCat==='전체' ? all : all.filter(t=>t.cat===activeCat);
+  if(currentTab==='company' && activeCompany!=='전체'){
+    pool = pool.filter(t => (t.companies||[]).includes(activeCompany));
+  }
+  if(difficultyFilter!=='전체'){
+    pool = pool.filter(t => getDifficulty(t)===difficultyFilter);
+  }
+  const q = normSearch(searchQuery);
+  if(q){
+    pool = pool.filter(t => normSearch(t.term+' '+t.en+' '+(t.alias||'')).includes(q));
+  }
+  queue = shuffle(pool);
+  qIndex=0; finished=false; ratings={};
+  currentQ = queue.length ? {item: queue[0], flipped:false, detailOpen:false} : null;
+  renderAll();
+}
+
+function goTo(idx){
+  if(idx<0 || idx>=queue.length) return;
+  qIndex = idx;
+  currentQ = {item: queue[idx], flipped:false, detailOpen:false};
+  renderQuiz();
+  renderProgress();
+}
+
+const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+const MOON_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function renderModeToggle(){
+  const el = document.getElementById('modetoggle');
+  el.innerHTML = darkMode ? SUN_ICON : MOON_ICON;
+  el.title = darkMode ? '라이트 모드로 전환' : '다크 모드로 전환';
+  el.setAttribute('aria-label', el.title);
+  el.onclick = async ()=>{
+    darkMode = !darkMode;
+    await saveMode();
+    applyTheme();
+    renderModeToggle();
+  };
+}
+
+function switchTab(key){
+  currentTab=key; activeCat='전체'; searchQuery=''; difficultyFilter='전체'; activeCompany='전체'; showAddForm=false; showManage=false; catPanelOpen=false;
+  const box = document.getElementById('searchbox');
+  box.value=''; box.classList.remove('open');
+  const btn = document.getElementById('searchbtn');
+  if(btn) btn.classList.remove('active');
+  const catWrap = document.getElementById('catchipswrap');
+  if(catWrap) catWrap.classList.remove('open');
+  const catBtn = document.getElementById('categorybtn');
+  if(catBtn) catBtn.classList.remove('active');
+  applyTheme();
+  startQuiz();
+  renderControls();
+}
+
+function renderTabs(){
+  const bar=document.getElementById('tabbar'); bar.innerHTML='';
+  const labels = {cs:'CS 단어카드', fin:'금융 단어카드'};
+  ['cs','fin'].forEach(key=>{
+    const btn=document.createElement('button');
+    btn.className='tabbtn'+(currentTab===key?' active':'');
+    btn.textContent = labels[key];
+    btn.onclick=()=>switchTab(key);
+    bar.appendChild(btn);
+  });
+}
+function renderCompanyButton(){
+  const wrap=document.getElementById('companytab'); wrap.innerHTML='';
+  const btn=document.createElement('span');
+  btn.className='companybtn'+(currentTab==='company' ? ' active' : '');
+  btn.textContent='기업면접대비';
+  btn.onclick=()=>switchTab('company');
+  wrap.appendChild(btn);
+}
+function renderHead(){
+  const d=DATA[currentTab];
+  document.getElementById('head').innerHTML = '<p class="headline">'+d.heading+'</p><p class="subtitle">'+d.subtitle+'</p>';
+}
+function renderControls(){
+  const subWrap=document.getElementById('companysubchips'); subWrap.innerHTML='';
+  if(currentTab==='company'){
+    const companies = ['전체', ...new Set(DATA.company.terms.flatMap(t=>t.companies||[]))];
+    companies.forEach(c=>{
+      const chip=document.createElement('span');
+      chip.className='chip'+(activeCompany===c?' active':'');
+      chip.textContent = c==='전체' ? '전체 기업' : c;
+      chip.onclick=()=>{ activeCompany=c; startQuiz(); };
+      subWrap.appendChild(chip);
+    });
+  }
+
+  const catWrap=document.getElementById('catchips'); catWrap.innerHTML='';
+  getCategories(currentTab).forEach(cat=>{
+    const chip=document.createElement('span');
+    chip.className='chip'+(activeCat===cat?' active':'');
+    chip.textContent=cat;
+    chip.onclick=()=>{ activeCat=cat; startQuiz(); };
+    catWrap.appendChild(chip);
+  });
+  const catPanel = document.getElementById('catchipswrap');
+  if(catPanel) catPanel.classList.toggle('open', catPanelOpen);
+  const catBtn = document.getElementById('categorybtn');
+  if(catBtn) catBtn.classList.toggle('active', catPanelOpen || activeCat!=='전체');
+
+  const diffWrap=document.getElementById('diffchips'); diffWrap.innerHTML='';
+  ['전체','쉬움','보통','어려움'].forEach(level=>{
+    const chip=document.createElement('span');
+    chip.className='chip diffchip'+(level!=='전체' ? ' diff-'+level : '')+(difficultyFilter===level?' active':'');
+    chip.textContent = level==='전체' ? '난이도 전체' : level;
+    chip.onclick=()=>{ difficultyFilter=level; startQuiz(); };
+    diffWrap.appendChild(chip);
+  });
+}
+
+function renderAddWord(){
+  const wrap = document.getElementById('addword');
+  const custom = customTerms[currentTab];
+  let html = '<div class="controls-row">';
+  html += '<span class="chip" id="addtoggle">'+(showAddForm ? '취소' : '+ 단어 추가')+'</span>';
+  if(custom.length){
+    html += '<span class="managetoggle" id="managetoggle">'+(showManage ? '내 단어 숨기기' : '내가 추가한 단어 ('+custom.length+')')+'</span>';
+  }
+  html += '</div>';
+
+  if(showAddForm){
+    const catOptions = getCategories(currentTab).filter(c=>c!=='전체');
+    html += '<div class="addpanel">'+
+      '<div class="field"><label>용어 (한글) *</label><div style="display:flex; gap:8px;"><input type="text" id="f-term" placeholder="예: 옵저버 패턴" style="flex:1;"><span class="chip" id="f-search" style="white-space:nowrap;">검색해서 채우기</span></div></div>'+
+      '<div class="field"><label>영문 표기</label><input type="text" id="f-en" placeholder="예: Observer Pattern"></div>'+
+      '<div class="field"><label>카테고리</label><input type="text" id="f-cat" list="catlist" placeholder="비워두면 \'나의 단어\'로 분류"></div>'+
+      '<datalist id="catlist">'+catOptions.map(c=>'<option value="'+c+'">').join('')+'</datalist>'+
+      '<div class="field"><label>정의 *</label><textarea id="f-def" placeholder="용어만 입력하고 검색 버튼을 누르면 자동으로 채워져요"></textarea></div>'+
+      '<div class="field"><label>출처</label><input type="text" id="f-src" placeholder="검색하면 위키백과 출처가 자동으로 채워져요"></div>'+
+      '<div class="field"><label>난이도</label><select id="f-diff"><option value="쉬움">쉬움</option><option value="보통" selected>보통</option><option value="어려움">어려움</option></select></div>'+
+      '<p class="subtitle" style="margin:0 0 8px;">용어만 입력하고 "검색해서 채우기"를 누르면 위키백과에서 정의와 출처를 찾아 채워드려요. 검색 결과는 직접 수정할 수 있어요.</p>'+
+      '<div class="addpanel-actions"><button class="btn-primary" id="f-save">저장</button></div>'+
+    '</div>';
+  }
+
+  if(showManage && custom.length){
+    html += '<ul class="managelist">'+custom.map(t=>
+      '<li><span>'+t.term+' ('+t.en+') · '+t.cat+'</span><span class="del-btn" data-id="'+t.id+'">삭제</span></li>'
+    ).join('')+'</ul>';
+  }
+
+  wrap.innerHTML = html;
+
+  document.getElementById('addtoggle').onclick = ()=>{ showAddForm=!showAddForm; renderAddWord(); };
+  const mt = document.getElementById('managetoggle');
+  if(mt) mt.onclick = ()=>{ showManage=!showManage; renderAddWord(); };
+
+  if(showAddForm){
+    document.getElementById('f-search').onclick = searchWordInfo;
+    document.getElementById('f-save').onclick = async ()=>{
+      const term = document.getElementById('f-term').value.trim();
+      const en = document.getElementById('f-en').value.trim();
+      let cat = document.getElementById('f-cat').value.trim();
+      const def = document.getElementById('f-def').value.trim();
+      let src = document.getElementById('f-src').value.trim();
+      const difficulty = document.getElementById('f-diff').value;
+      if(!term || !def){ alert('용어와 정의는 필수 입력 항목입니다.'); return; }
+      if(!cat) cat = '나의 단어';
+      if(!src) src = '사용자 추가';
+      const id = 'custom-'+currentTab+'-'+Date.now();
+      customTerms[currentTab].push({id, term, en, cat, def, src, difficulty});
+      await saveCustom();
+      showAddForm = false;
+      startQuiz();
+    };
+  }
+
+  wrap.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.onclick = async ()=>{
+      const id = btn.getAttribute('data-id');
+      customTerms[currentTab] = customTerms[currentTab].filter(t=>t.id!==id);
+      await saveCustom();
+      startQuiz();
+    };
+  });
+}
+
+async function searchWordInfo(){
+  const termInput = document.getElementById('f-term');
+  const termVal = termInput.value.trim();
+  if(!termVal){ alert('먼저 용어를 입력해주세요.'); termInput.focus(); return; }
+  const btn = document.getElementById('f-search');
+  const originalLabel = btn.textContent;
+  btn.textContent = '검색 중...';
+  try{
+    const url = 'https://ko.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(termVal);
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('not found');
+    const data = await res.json();
+    if(!data.extract) throw new Error('no extract');
+    document.getElementById('f-def').value = data.extract;
+    const pageTitle = data.title || termVal;
+    const pageUrl = (data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page)
+      || ('https://ko.wikipedia.org/wiki/'+encodeURIComponent(pageTitle));
+    document.getElementById('f-src').value = '위키백과, "'+pageTitle+'" ('+pageUrl+')';
+  }catch(e){
+    alert('위키백과에서 "'+termVal+'"을(를) 찾지 못했어요. 정의와 출처를 직접 입력해주세요.');
+  } finally {
+    btn.textContent = originalLabel;
+  }
+}
+
+function renderProgress(){
+  const row=document.getElementById('progressrow');
+  if(finished || queue.length===0){ row.style.display='none'; return; }
+  row.style.display='flex';
+  const ratedCount = Object.keys(ratings).length;
+  document.getElementById('progress-label').textContent = '카드 '+(qIndex+1)+' / '+queue.length+' · 완료 '+ratedCount+'/'+queue.length;
+  document.getElementById('progress-fill').style.width = Math.round(ratedCount/queue.length*100)+'%';
+}
+
+function renderQuiz(){
+  const area=document.getElementById('quizarea');
+  if(queue.length===0){ area.innerHTML = '<div class="empty">검색 결과가 없어요. 다른 검색어나 카테고리를 시도해보세요.</div>'; return; }
+  if(finished){ renderResults(); return; }
+  const q=currentQ;
+  const item=q.item;
+  const detailHtml = item.detail
+    ? ('<span class="detailtoggle" id="detailtoggle">'+(q.detailOpen ? '상세 설명 접기' : '상세보기 +')+'</span>'+
+       (q.detailOpen ? '<p class="detailbox">'+item.detail+'</p>' : ''))
+    : '';
+  const diffLabel = getDifficulty(item);
+  const diffBadge = '<span class="diffbadge diff-'+diffLabel+' diffpick" data-diffpick="1" title="탭해서 내가 느끼는 난이도로 표시">'+diffLabel+'</span>';
+  const rated = ratings[item.id];
+  const ratedTag = rated ? '<span class="ratedtag rated-'+rated+'">'+(rated==='know' ? '기억함' : '몰랐음')+'</span>' : '';
+
+  area.innerHTML =
+    '<div class="navrow">'+
+      '<span class="navarrow'+(qIndex===0?' disabled':'')+'" id="navprev">‹</span>'+
+      '<div class="flipcard'+(q.flipped?' flipped':'')+'" id="flipcard">'+
+        '<div class="flipcard-inner">'+
+          '<div class="flipface front">'+
+            '<div class="qtop"><span class="qno">'+String(qIndex+1).padStart(2,'0')+' / '+queue.length+'</span><span>'+ratedTag+' '+diffBadge+' <span class="qtag">'+item.cat+'</span></span></div>'+
+            '<p class="frontterm">'+item.term+'</p>'+
+            '<span class="term-en">'+item.en+'</span>'+
+            '<p class="fronthint">카드를 클릭하면 정의가 보여요</p>'+
+          '</div>'+
+          '<div class="flipface back">'+
+            '<div class="qtop"><span class="qno">'+String(qIndex+1).padStart(2,'0')+' / '+queue.length+'</span><span>'+ratedTag+' '+diffBadge+' <span class="qtag">'+item.cat+'</span></span></div>'+
+            '<p class="backdef">'+item.def+'</p>'+
+            '<p class="source">출처: '+item.src+'</p>'+
+            detailHtml+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<span class="navarrow'+(qIndex===queue.length-1?' disabled':'')+'" id="navnext">›</span>'+
+    '</div>'+
+    (q.flipped ?
+      '<div class="oxrow" style="margin-top:14px;">'+
+        '<div class="oxbtn unknownbtn" data-v="unknown">몰랐어요</div>'+
+        '<div class="oxbtn knowbtn" data-v="know">기억해요</div>'+
+      '</div>'
+    : '')+
+    (Object.keys(ratings).length < queue.length
+      ? '<p class="fronthint" style="text-align:center; margin-top:10px;">아직 표시하지 않은 카드가 '+(queue.length-Object.keys(ratings).length)+'개 남았어요</p>'
+      : '');
+
+  const card = document.getElementById('flipcard');
+  if(!q.flipped){
+    card.onclick = ()=>{ q.flipped = true; renderQuiz(); };
+  } else {
+    card.onclick = ()=>{ q.flipped = false; renderQuiz(); };
+  }
+  const dt = document.getElementById('detailtoggle');
+  if(dt){
+    dt.onclick = (ev)=>{ ev.stopPropagation(); q.detailOpen = !q.detailOpen; renderQuiz(); };
+  }
+  area.querySelectorAll('.diffpick').forEach(el=>{
+    el.onclick = async (ev)=>{
+      ev.stopPropagation();
+      const cur = getDifficulty(item);
+      const idx = DIFF_LEVELS.indexOf(cur);
+      const next = DIFF_LEVELS[(idx+1) % DIFF_LEVELS.length];
+      userDifficulty[item.id] = next;
+      await saveUserDifficulty();
+      renderQuiz();
+    };
+  });
+  const prevArrow = document.getElementById('navprev');
+  if(prevArrow) prevArrow.onclick = (ev)=>{ ev.stopPropagation(); goTo(qIndex-1); };
+  const nextArrow = document.getElementById('navnext');
+  if(nextArrow) nextArrow.onclick = (ev)=>{ ev.stopPropagation(); goTo(qIndex+1); };
+
+  area.querySelectorAll('.oxbtn').forEach(el=>{
+    el.onclick=(ev)=>{
+      ev.stopPropagation();
+      const know = el.getAttribute('data-v')==='know';
+      ratings[item.id] = know ? 'know' : 'unknown';
+      if(Object.keys(ratings).length >= queue.length){
+        finished = true;
+      } else {
+        let nextIdx = (qIndex+1) % queue.length;
+        let guard = 0;
+        while(ratings[queue[nextIdx].id] !== undefined && guard < queue.length){
+          nextIdx = (nextIdx+1) % queue.length;
+          guard++;
+        }
+        qIndex = nextIdx;
+        currentQ = {item: queue[qIndex], flipped:false, detailOpen:false};
+      }
+      renderQuiz();
+      renderProgress();
+    };
+  });
+}
+
+function renderResults(){
+  const area=document.getElementById('quizarea');
+  const total=queue.length;
+  const knowCount = Object.values(ratings).filter(r=>r==='know').length;
+  const unknownCount = Object.values(ratings).filter(r=>r==='unknown').length;
+  const pct = total ? Math.round(knowCount/total*100) : 0;
+  const counts = {'쉬움':0,'보통':0,'어려움':0};
+  queue.forEach(t=>{ counts[getDifficulty(t)] = (counts[getDifficulty(t)]||0)+1; });
+  const unknownList = queue.filter(t => ratings[t.id]==='unknown');
+  let wrongHtml='';
+  if(unknownList.length){
+    wrongHtml = '<ul class="wronglist">'+unknownList.map(w=>
+      '<li><div class="wt">'+w.term+' ('+w.en+')</div><div>'+w.def+'</div><p class="source">출처: '+w.src+'</p></li>'
+    ).join('')+'</ul>';
+  }
+  area.innerHTML =
+    '<div class="resultcard">'+
+      '<p class="scoresub">'+DATA[currentTab].label+' · '+activeCat+'</p>'+
+      '<p class="scorebig">'+knowCount+' / '+total+'</p>'+
+      '<p class="scoresub">기억률 '+pct+'% · 몰랐어요 '+unknownCount+'개</p>'+
+      '<p class="scoresub" style="margin-top:6px;">난이도 태그 — 쉬움 '+counts['쉬움']+' · 보통 '+counts['보통']+' · 어려움 '+counts['어려움']+'</p>'+
+      (unknownList.length ? '<p class="scoresub" style="margin-top:1rem;">몰랐던 단어 복습</p>'+wrongHtml : '<p class="scoresub" style="margin-top:1rem;">전부 기억하고 있었습니다.</p>')+
+      '<div class="actions" style="justify-content:center; margin-top:1.25rem;">'+
+        '<button class="btn-ghost" id="restartbtn">다시 풀기 ↻</button>'+
+      '</div>'+
+    '</div>';
+  document.getElementById('restartbtn').onclick = ()=> startQuiz();
+}
+
+function applyTheme(){
+  const app = document.getElementById('app');
+  const themeClass = currentTab==='cs' ? 'theme-cs' : (currentTab==='fin' ? 'theme-fin' : 'theme-company');
+  app.className = (darkMode ? 'mode-dark ' : 'mode-light ') + themeClass;
+}
+
+function renderAll(){
+  applyTheme();
+  renderModeToggle();
+  renderTabs();
+  renderCompanyButton();
+  renderHead();
+  renderControls();
+  renderAddWord();
+  renderProgress();
+  renderQuiz();
+}
+
+let searchDebounce = null;
+function setupSearchBox(){
+  const box = document.getElementById('searchbox');
+  const btn = document.getElementById('searchbtn');
+  box.oninput = (e)=>{
+    searchQuery = e.target.value;
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(()=>{ startQuiz(); }, 200);
+  };
+  btn.onclick = ()=>{
+    const isOpen = box.classList.contains('open');
+    if(isOpen){
+      box.classList.remove('open');
+      btn.classList.remove('active');
+      if(searchQuery){ searchQuery=''; box.value=''; startQuiz(); }
+    } else {
+      box.classList.add('open');
+      btn.classList.add('active');
+      box.focus();
+    }
+  };
+
+  const catBtn = document.getElementById('categorybtn');
+  catBtn.onclick = ()=>{
+    catPanelOpen = !catPanelOpen;
+    document.getElementById('catchipswrap').classList.toggle('open', catPanelOpen);
+    catBtn.classList.toggle('active', catPanelOpen || activeCat!=='전체');
+  };
+}
+
+(async function init(){
+  await loadUserDifficulty();
+  await loadCustom();
+  await loadMode();
+  await loadAdmin();
+  setupSearchBox();
+  setupAdmin();
+  renderAdminBtn();
+  startQuiz();
+  renderAll();
+})();
+</script>
+</body>
+</html>
